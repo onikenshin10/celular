@@ -1,6 +1,6 @@
 // Optimizador Celular: abre al instante desde la memoria del celular y se actualiza solo en segundo plano.
 // No guarda ni envía tus fotos: solo guarda los archivos de la app.
-const CACHE = "optcel-v22";
+const CACHE = "optcel-v25";
 const ARCHIVOS = ["./", "index.html", "manifest.json", "icono-192.png", "icono-512.png", "icono-maskable-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))); self.clients.claim(); });

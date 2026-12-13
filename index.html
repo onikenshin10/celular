@@ -123,6 +123,24 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15p
 .perfil{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
 .nueva{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:8;background:var(--azul);color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
 .nueva button{min-height:36px;padding:4px 12px;font-size:14px}
+.plan-fila{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.plan-fila input{width:22px;height:22px;accent-color:var(--verde)}
+.plan-fila small{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--sub);font-size:13px;margin-top:2px}
+.plan-fila.vacia{opacity:.5;cursor:default}
+.respaldo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14px;margin-top:12px;padding:10px 12px;border-radius:10px;background:light-dark(#fff4e5,#2a1e08);cursor:pointer}
+.respaldo input{width:22px;height:22px;margin:0;accent-color:var(--ambar)}
+.anio{display:grid;grid-template-columns:3.4em minmax(0,1fr) max-content 2.6em;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:44px;font-weight:600;text-align:left}
+.anio .p{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.anio .p i{display:block;height:100%;border-radius:4px}
+.anio b{white-space:nowrap;font-variant-numeric:tabular-nums}.anio small{color:var(--sub);font-weight:400;text-align:right}
+#modal{z-index:12}
+.caja.grande{max-width:760px;height:92vh;display:flex;flex-direction:column}
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;overflow:auto;flex:1;margin-top:8px;align-content:start}
+.tile{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--soft);border:3px solid transparent;padding:0;min-height:0;display:grid;place-items:center;font-size:12px;color:var(--sub)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .marca{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:13px;line-height:1}
+.tile.on{border-color:var(--rojo)}.tile.on .marca{background:var(--rojo)}.tile.on .marca::after{content:"✓"}
+.tile .info{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:10px 4px 2px;text-align:left;white-space:nowrap;overflow:hidden}
+.pie-g{border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:430px){
   body{font-size:15px}
   .top{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}.top h1{font-size:19px}.top p{font-size:12px}.logo{width:34px;height:34px}
@@ -175,7 +193,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15p
     <p class="sub" style="margin:6px 0 0"><b>Chrome:</b> toca <b>⋮</b> → <b>Instalar app</b> (o Agregar a pantalla principal).<br><b>Samsung Internet:</b> toca <b>≡</b> → <b>Agregar página a</b> → <b>Pantalla de inicio</b>.<br>Así queda con su ícono y puede borrar copias.</p>
     <div class="acciones"><button class="pri" id="btn-instalar" hidden>Instalar ahora</button></div>
   </div>
-  <p class="sub" style="text-align:center">Optimizador Celular · versión 2.2 · diciembre 2026</p>
+  <p class="sub" style="text-align:center">Optimizador Celular · versión 2.5 · diciembre 2026</p>
 </section>
 
 <section class="vista" id="v-analizar" hidden>
@@ -203,7 +221,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15p
 
 <section class="vista" id="v-consejos" hidden>
   <h2>Consejos</h2>
-  <p class="lead">10 tarjetas con los pasos exactos. Cada una dice cómo volver atrás. Marca las que ya hiciste.</p>
+  <p class="lead">11 tarjetas con los pasos exactos. Cada una dice cómo volver atrás. Marca las que ya hiciste.</p>
   <div class="card" style="padding:12px 16px">
     <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="sub">Mi celular es:</span>
       <div class="seg" id="c-marca"><button data-m="samsung">Samsung</button><button data-m="android">Otro Android</button></div></div>
@@ -215,8 +233,23 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15p
 </section>
 
 <section class="vista" id="v-mover" hidden>
-  <h2>Mover y respaldar</h2>
-  <p class="lead">Antes de borrar fotos y videos importantes, guárdalos en otro lugar.</p>
+  <h2>Mover, respaldar y Google Fotos</h2>
+  <p class="lead">Antes de borrar fotos y videos importantes, guárdalos en otro lugar. Y si tu Google Fotos está lleno, aquí lo limpias.</p>
+  <div class="card"><div class="row"><span class="ico" style="background:#0F9D58"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11 2 3 3 0 0 1-1 6z"/></svg></span>
+    <div><h3>Google Fotos lleno: plan en 7 pasos</h3>
+    <p class="nota">Ninguna app puede conectarse a tu Google Fotos para borrar: desde 2025 Google solo deja que las apps vean lo que ellas mismas subieron, y nunca permitió borrar. Por eso se hace desde Google Fotos, en este orden.</p>
+    <p class="nota cuidado"><b>Ojo:</b> con la copia de seguridad activa, lo que borras en Google Fotos se borra también del celular. Va a su Papelera y se puede recuperar por un tiempo (al menos 30 días).</p>
+    <ol style="margin:8px 0 0;padding-left:20px;font-size:15px">
+      <li><b>Mira cuánto ocupa:</b> toca «Ver mi espacio».</li>
+      <li><b>¿Quieres guardar una copia antes?</b> En la PC, takeout.google.com → deja marcado solo Google Fotos → archivos de 50 GB → descárgalos a tu PC o a un disco externo.</li>
+      <li><b>Primero los videos más pesados:</b> Google Fotos → tu foto de perfil → Configuración de Fotos → Copia de seguridad → <b>Administrar almacenamiento</b> → «Fotos y videos grandes» → Seleccionar → Mover a la papelera.</li>
+      <li><b>Videos viejos en bloque (en la PC):</b> photos.google.com → busca «Videos» → baja hasta los más antiguos → marca el primero → baja hasta el último que quieras quitar y haz <b>Shift + clic</b>: se marcan todos los de en medio → Papelera.</li>
+      <li><b>Encoger sin borrar (opcional):</b> photos.google.com/settings → Administrar almacenamiento → <b>Recuperar almacenamiento</b>. Comprime fotos y videos ya subidos; no se puede deshacer.</li>
+      <li><b>Que no se vuelva a llenar:</b> en el celular, Google Fotos → tu foto → Configuración de Fotos → Copia de seguridad → <b>Copia de seguridad de carpetas del dispositivo</b> → apaga las carpetas de WhatsApp. Y en Calidad de la copia de seguridad elige <b>Ahorro de almacenamiento</b>.</li>
+      <li><b>Liberar ya:</b> Biblioteca → <b>Papelera</b> → ⋮ → Vaciar papelera.</li></ol>
+    <div class="acciones"><a class="btn" href="https://one.google.com/storage" target="_blank" rel="noopener">Ver mi espacio</a><a class="btn" href="https://photos.google.com/" target="_blank" rel="noopener">Abrir Google Fotos</a><a class="btn" href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a></div>
+    <p class="nota" style="margin-top:10px"><b>Avanzado (no oficial):</b> «Google Photos Toolkit» (GitHub, gratis) agrega a Google Fotos en la PC filtros como «lo que más ocupa» o «fotos parecidas» y manda todo a la papelera en bloque. Se instala en Chrome con la extensión Tampermonkey. Usa funciones internas de Google: puede dejar de funcionar; revisa lo marcado antes de borrar.</p>
+    <div class="acciones"><a class="btn" href="https://github.com/xob0t/Google-Photos-Toolkit" target="_blank" rel="noopener">Ver Google Photos Toolkit</a></div></div></div></div>
   <div id="m-lista"></div>
 </section>
 
@@ -239,6 +272,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15p
 </section>
 </main>
 
+<div class="modal" id="galeria" hidden><div class="caja grande" role="dialog" aria-modal="true" aria-labelledby="g-tit">
+  <div class="row" style="justify-content:space-between;align-items:center"><h3 id="g-tit"></h3><button id="g-cerrar">Cerrar</button></div>
+  <p class="sub" id="g-sub" style="margin:4px 0 0"></p>
+  <div class="acciones" style="margin-top:8px"><button id="g-todo">Marcar todo</button><button id="g-nada">Desmarcar</button></div>
+  <div class="grilla" id="g-grilla"></div>
+  <div class="acciones" style="justify-content:center"><button id="g-mas" hidden>Ver más</button></div>
+  <div class="acciones pie-g"><button class="pri" id="g-mover" style="flex:1 1 10em"></button><button class="peligro" id="g-borrar" style="flex:1 1 10em"></button></div>
+  <p class="nota" id="g-nota"></p>
+</div></div>
 <div class="modal" id="modal" hidden><div class="caja" role="dialog" aria-modal="true" aria-labelledby="m-tit">
   <h3 id="m-tit"></h3><dl id="m-dl"></dl>
   <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="m-check" style="width:22px;height:22px"> Entiendo y quiero continuar</label>
@@ -256,7 +298,7 @@ const fecha = t => { const d = new Date(t); return d.getDate() + "/" + (d.getMon
 const hace = t => { const d = (hoy() - t) / DIA; return d < 1 ? "hoy" : d < 60 ? "hace " + Math.round(d) + " días" : d < 730 ? "hace " + Math.round(d / 30) + " meses" : "hace " + Math.floor(d / 365) + " años"; };
 const guardar = (k, v) => { try { localStorage.setItem("optcel_" + k, JSON.stringify(v)); } catch (e) {} };
 const leer = (k, d) => { try { const v = localStorage.getItem("optcel_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-const COL = { dup: "var(--morado)", sticker: "#00A3A3", apk: "var(--naranja)", video: "var(--rojo)", vieja: "var(--ambar)", captura: "#0099BC", audio: "#5C6BC0" };
+const COL = { docs: "#8E562E", dup: "var(--morado)", sticker: "#00A3A3", apk: "var(--naranja)", wa: "#128C4A", audio: "#5C6BC0", captura: "#0099BC", camfoto: "var(--ambar)", camvideo: "var(--rojo)", grande: "#69797E" };
 async function pool(arr, n, fn, parar) {   // hace el trabajo de a varios a la vez (más rápido)
   let i = 0;
   const w = async () => { while (i < arr.length && !(parar && parar())) { const k = i++; await fn(arr[k], k); } };
@@ -290,6 +332,15 @@ const CONSEJOS = [
             { samsung: "Configuración → Mantenimiento del dispositivo → Optimizar ahora.", android: null }],
     abrir: [{ m: "android", t: "Abrir Files de Google", u: "https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.files" }],
     volver: { samsung: "Galería y Mis archivos tienen Papelera: restaura desde ahí mientras no la vacíes.", android: "Lo borrado va a la Papelera de Files; se restaura mientras no la vacíes." }, cuidado: "En duplicados deja siempre una copia sin marcar.", buscar: { samsung: "mantenimiento", android: "almacenamiento" } },
+  { id: "auto", g: "espacio", t: "Limpieza automática (sin tocar nada)", para: "Que lo viejo de WhatsApp, capturas e instaladores se borre solo cada semana.",
+    pasos: ["Instala SD Maid SE desde Play Store y dale el acceso a archivos que pide.",
+            "Compra la versión Pro (pago único, unos 3 USD): el programador y los filtros propios son Pro.",
+            "Limpiador de sistema (SystemCleaner) → Filtros → + : ruta que empieza con «Android/media/com.whatsapp/WhatsApp/Media/», edad mínima 365 días, y excluye «WhatsApp Documents».",
+            "Crea otro filtro con la ruta «DCIM/Screenshots/» y edad mínima 180 días, y otro con nombre que termina en «.apk».",
+            "Programador (Scheduler) → nuevo horario cada 7 días → marca Limpiador de sistema y Corpse Finder → activa «Omitir con batería baja».",
+            { samsung: "Configuración → Batería → Límites de uso en segundo plano: saca SD Maid SE de «Apps en suspensión» y de «Apps en suspensión profunda».", android: "Configuración → Aplicaciones → SD Maid SE → Batería → Sin restricciones." }],
+    abrir: [{ t: "Ver SD Maid SE", u: "https://play.google.com/store/apps/details?id=eu.darken.sdmse" }],
+    volver: "Desactiva el horario en el Programador o desinstala la app.", cuidado: "Revisa el primer resultado de cada filtro antes de activar el horario. No pongas filtros en DCIM/Camera: tus fotos de cámara muévelas a la PC o a una memoria." },
   { id: "fotos", g: "espacio", t: "Fotos y videos en la nube", para: "Quita del celular lo que ya está guardado en Google Fotos, sin perderlo.",
     pasos: ["Google Fotos → tu foto de perfil → activa la copia de seguridad (mejor solo con Wi-Fi).",
             "Cuando diga «Copia de seguridad completa»: tu foto de perfil → Liberar espacio del dispositivo.",
@@ -300,8 +351,9 @@ const CONSEJOS = [
     pasos: ["Play Store → tu foto de perfil → Administrar apps y dispositivo → Administrar → ordena por «Menos usadas» y desinstala lo que no abres.",
             "¿Quieres guardar tus datos? Configuración → Aplicaciones → la app → Archivar.",
             "Apps pesadas (TikTok, Facebook, Instagram, Chrome): Configuración → Aplicaciones → la app → Almacenamiento → Borrar caché.",
-            "Apps de fábrica: si solo dice Desactivar, desactívala únicamente si la conoces (Facebook, Netflix o juegos preinstalados)."],
-    abrir: [{ t: "Abrir Play Store", u: "https://play.google.com/store/apps" }],
+            "Apps de fábrica: si solo dice Desactivar, desactívala únicamente si la conoces (Facebook, Netflix o juegos preinstalados).",
+            "¿La caché de todas las apps de una vez? Android no deja que otra app lo haga sola; SD Maid SE (gratis y de código abierto) lo hace tocando los botones por ti con su función AppCleaner (Pro, unos 3 USD, pago único)."],
+    abrir: [{ t: "Abrir Play Store", u: "https://play.google.com/store/apps" }, { t: "Ver SD Maid SE", u: "https://play.google.com/store/apps/details?id=eu.darken.sdmse" }],
     volver: "Se reinstala gratis desde Play Store; una app archivada vuelve con tus datos al tocar su ícono.", cuidado: "Nunca toques «Borrar datos» ni desactives Google Play, Servicios de Google, Teléfono, Mensajes o algo que diga Sistema o Servicio.", buscar: "aplicaciones" },
   { id: "wa-limpiar", g: "whatsapp", t: "WhatsApp: limpia lo que ya ocupa", para: "Suele ser lo que más llena el celular.",
     pasos: ["Guarda tus chats: WhatsApp → ⋮ → Ajustes → Chats → Copia de seguridad → Guardar.",
@@ -322,6 +374,7 @@ const CONSEJOS = [
     pasos: [{ samsung: "Configuración → Mantenimiento del dispositivo → Optimización automática → activa «Reiniciar cuando sea necesario».", android: "Reinícialo una vez por semana: mantén el botón de encendido → Reiniciar." },
             { samsung: "Configuración → Actualización de software → Descargar e instalar.", android: "Configuración → Sistema → Actualización de software → Buscar actualizaciones." },
             "Play Store → tu foto de perfil → Administrar apps y dispositivo → Actualizar todo.",
+            { samsung: "Para automatizar ajustes: Configuración → Modos y rutinas → Rutinas → + (por ejemplo: a las 11 p. m. bajar el brillo y activar No molestar).", android: null },
             "No instales apps «limpiadoras» ni «aceleradoras»: gastan batería y muestran anuncios."],
     volver: "El reinicio automático se apaga en el mismo lugar.", buscar: { samsung: "optimización automática", android: "actualización" } },
   { id: "carga", g: "bateria", t: "Cuida la batería al cargar", para: "Que la batería dure más años.",
@@ -384,6 +437,8 @@ let eq = { esAndroid: /android/i.test(navigator.userAgent) };
 const SAMSUNG = { S721: "S24 FE", S921: "S24", S926: "S24+", S928: "S24 Ultra", S731: "S25 FE", S931: "S25", S936: "S25+", S938: "S25 Ultra", S711: "S23 FE", S911: "S23", S916: "S23+", S918: "S23 Ultra",
   A155: "A15", A156: "A15 5G", A165: "A16", A166: "A16 5G", A256: "A25", A266: "A26", A356: "A35", A366: "A36", A556: "A55", A566: "A56", A055: "A05", A057: "A05s" };
 const FICHA = { S721: "8 GB de RAM · 120 Hz · batería de 4700 mAh · sin microSD · USB-C con memoria USB · hasta 7 versiones de Android" };
+const hz120 = () => !!(eq.codigo && FICHA[eq.codigo] && /120 Hz/.test(FICHA[eq.codigo]));
+const hzTexto = () => hz120() ? "hasta 120 Hz" : eq.hz ? eq.hz + " Hz" : "—";
 function perfil() {   // nombre comercial y datos fijos del modelo, para no tener que escribirlos
   const m = (eq.modelo || "").toUpperCase().match(/^SM-([AS]\d{3})/);
   if (!m) return;
@@ -439,7 +494,8 @@ function recsEquipo() {
     else if (eq.android < 17) add("baja", `Android ${eq.android}`, "La más reciente es Android 17" + (sam ? " (One UI 9 en Samsung)" : "") + ". Revisa si ya te llegó: " + (sam ? "Configuración → Actualización de software." : "Configuración → Sistema → Actualización de software."));
     else add("ok", `Android ${eq.android}`, "Tienes la versión más reciente.");
   }
-  if (eq.hz) add(eq.hz >= 90 ? "ok" : "baja", `Pantalla a ${eq.hz} Hz ahora`, eq.hz >= 90 ? "Va fluida." : "Si tu celular admite 90 o 120 Hz, actívalo (Consejos → Pantalla más fluida). Si solo tiene 60 Hz, es normal.");
+  if (eq.hz && hz120() && eq.hz < 90) add("ok", "Pantalla: llega a 120 Hz", "Tu celular llega a 120 Hz. Si en Configuración → Pantalla → Fluidez de movimientos está en «Adaptable», es normal que baje a 60 Hz cuando la pantalla está quieta: así ahorra batería.");
+  else if (eq.hz) add(eq.hz >= 90 ? "ok" : "baja", `Pantalla a ${eq.hz} Hz ahora`, eq.hz >= 90 ? "Va fluida." : "Si tu celular admite 90 o 120 Hz, actívalo (Consejos → Pantalla más fluida). Si solo tiene 60 Hz, es normal.");
   add("baja", "Batería externa (power bank)", "Útil si sales todo el día.", "10 000 mAh con USB-C Power Delivery de 20 W o más, de marca reconocida, y un buen cable USB-C.");
   return r;
 }
@@ -449,7 +505,7 @@ function pintarEquipo() {
   const ficha = eq.codigo && FICHA[eq.codigo];
   $("#e-perfil").hidden = !ficha; if (ficha) $("#e-perfil").innerHTML = `<b>${esc(nombre)}:</b> ${esc(ficha)}.`;
   pintarPermisos();
-  const k = [["Modelo", nombre], ["Android", eq.android || "—"], ["RAM aprox.", eq.ram ? (eq.ram >= 8 ? "8 GB o más" : eq.ram + " GB") : "—"], ["Pantalla", eq.hz ? eq.hz + " Hz" : "—"], ["Batería ahora", eq.bat != null ? eq.bat + " %" + (eq.cargando ? " cargando" : "") : "—"], ["Núcleos", eq.nucleos || "—"]];
+  const k = [["Modelo", nombre], ["Android", eq.android || "—"], ["RAM aprox.", eq.ram ? (eq.ram >= 8 ? "8 GB o más" : eq.ram + " GB") : "—"], ["Pantalla", hzTexto()], ["Batería ahora", eq.bat != null ? eq.bat + " %" + (eq.cargando ? " cargando" : "") : "—"], ["Núcleos", eq.nucleos || "—"]];
   $("#e-kpis").innerHTML = k.map(([a, b]) => `<div class="kpi"><div class="sub">${a}</div><div class="num" style="font-size:19px">${esc(b)}</div></div>`).join("");
   $("#e-nota").textContent = eq.esAndroid ? "Leído por el navegador; la RAM y los Hz son aproximados." : "Abre esta app en el celular para ver sus datos reales.";
   $("#e-ruta").innerHTML = sam ? "Espacio: Configuración → <b>Mantenimiento del dispositivo → Almacenamiento</b>. Batería: Configuración → <b>Batería → Información de la batería</b> (algunos modelos) o app <b>Samsung Members → Diagnóstico → Estado de la batería</b>."
@@ -663,82 +719,122 @@ $("#btn-analizar").onclick = async () => {
       await pausa();
     }, () => c.parar);
     if (c.parar) throw new Error("detenido");
-    resultado = armar(items, grupos, fuentes.length > 0); ejemplo = false; excluidos = new Set();
+    limpiarMinis(); resultado = armar(items, grupos, fuentes.length > 0); ejemplo = false; excluidos = new Set();
     const seg = ((performance.now() - c.t0) / 1000).toFixed(1);
     barra.firstChild.style.width = "100%";
     $("#a-estado").textContent = `Listo: ${items.length} archivos en ${seg} s${c.errores ? ` (${c.errores} no se pudieron leer y se dejaron sin tocar)` : ""}.`;
     guardarUltimo(); pintarResultado(); pintarInicio();
+    if (autoLimpiar) { autoLimpiar = false; if (seleccion("borrar").borrar.length) { $("#plan").scrollIntoView(); pedirAccion("borrar"); } else $("#a-estado").textContent += " Tu plan no encontró nada para limpiar."; }
   } catch (e) {
+    autoLimpiar = false;
     $("#a-estado").textContent = e.message === "detenido" ? "Análisis detenido. No se cambió nada." : (e.message || "No se pudo terminar el análisis.");
   }
   barra.hidden = true; $("#btn-detener").hidden = true; ctx = null; pintarFuentes();
 };
 function prioridad(it) { return [/(^|\/)camera\//i.test(it.ruta) ? 0 : 1, it.wa ? 1 : 0, it.file.lastModified, it.ruta.length, it.ruta]; }   // la que se queda: cámara, no WhatsApp, más antigua
 const cmp = (a, b) => { const x = prioridad(a), y = prioridad(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
+const NIVEL = { seguro: ["Sin riesgo", "var(--verde)"], medio: ["Revisa", "var(--ambar)"], alto: ["Necesita respaldo", "var(--rojo)"], revisar: ["Solo revisar", "#69797E"] };
+let plan = leer("plan", { dup: 1, sticker: 1, apk: 1 }), edad = leer("edad", 730), respaldo = leer("respaldo", 0), autoLimpiar = false;
+const respaldoOk = () => hoy() - respaldo < 30 * DIA;   // la confirmación de respaldo dura 30 días
+const anios = () => edad >= 730 ? "2 años" : "1 año";
 function armar(items, grupos, modoCarpeta) {
-  const copias = new Set(grupos.flatMap(g => g.slice(1))), libre = i => !copias.has(i);
+  const copias = new Set(grupos.flatMap(g => g.slice(1))), libre = i => !copias.has(i), A = anios();
+  const galeria = i => !i.wa && !i.sticker && !i.captura;
   const cats = [
-    { id: "dup", t: "Copias exactas", d: "Iguales byte por byte. Se queda 1 de cada una (la de la cámara o la más antigua).", seguro: true, items: [...copias] },
-    { id: "sticker", t: "Stickers de más de 2 años", d: "Guardados por WhatsApp. Los favoritos se vuelven a bajar si los usas.", seguro: true, items: items.filter(i => i.sticker && i.dias > 730 && libre(i)) },
-    { id: "apk", t: "Instaladores de apps (.apk)", d: "La app ya está instalada o no la usas: el instalador sobra.", seguro: true, items: items.filter(i => i.tipo === "apk" && libre(i)) },
-    { id: "video", t: "Videos grandes o viejos", d: "Más de 100 MB, o más de 1 año y más de 20 MB. Respáldalos y bórralos desde Google Fotos o la Galería.", items: items.filter(i => i.tipo === "video" && (i.tam >= 100 * MB || (i.dias > 365 && i.tam >= 20 * MB)) && libre(i)) },
-    { id: "vieja", t: "Fotos de más de 2 años", d: "Si ya están en Google Fotos o en tu PC, puedes quitarlas del celular.", items: items.filter(i => i.tipo === "foto" && !i.sticker && !i.captura && i.dias > 730 && libre(i)) },
-    { id: "captura", t: "Capturas de más de 6 meses", d: "Revisa: a veces son comprobantes.", items: items.filter(i => i.captura && i.dias > 182 && libre(i)) },
-    { id: "audio", t: "Audios de WhatsApp de más de 1 año", d: "Notas de voz viejas. Revisa antes: pueden tener recuerdos.", items: items.filter(i => i.tipo === "audio" && i.wa && i.dias > 365 && libre(i)) },
+    { id: "dup", nivel: "seguro", t: "Copias exactas", d: "Iguales byte por byte. Se queda 1 de cada una (la de la cámara o la más antigua).", items: [...copias] },
+    { id: "sticker", nivel: "seguro", t: `Stickers de más de ${A}`, d: "Guardados por WhatsApp. Los favoritos se vuelven a bajar si los usas.", items: items.filter(i => i.sticker && i.dias > edad && libre(i)) },
+    { id: "apk", nivel: "seguro", t: "Instaladores de apps (.apk)", d: "La app ya está instalada o no la usas: el instalador sobra.", items: items.filter(i => i.tipo === "apk" && libre(i)) },
+    { id: "wa", nivel: "medio", t: `Fotos y videos de WhatsApp de más de ${A}`, d: "Lo que te enviaron o enviaste. Tus chats no se borran, solo los archivos.", items: items.filter(i => i.wa && !i.sticker && (i.tipo === "foto" || i.tipo === "video") && i.dias > edad && libre(i)) },
+    { id: "audio", nivel: "medio", t: `Audios de WhatsApp de más de ${A}`, d: "Notas de voz viejas. Revisa: pueden tener recuerdos.", items: items.filter(i => i.wa && i.tipo === "audio" && i.dias > edad && libre(i)) },
+    { id: "captura", nivel: "medio", t: "Capturas de más de 6 meses", d: "A veces son comprobantes: revisa la lista.", items: items.filter(i => i.captura && i.dias > 182 && libre(i)) },
+    { id: "docs", nivel: "medio", t: `Documentos y archivos de más de ${A}`, d: "PDF, Word, Excel, ZIP… Revisa: algunos pueden ser comprobantes.", items: items.filter(i => i.tipo === "doc" && i.dias > edad && libre(i)) },
+    { id: "camfoto", nivel: "alto", t: `Fotos de tu galería de más de ${A}`, d: "Tus recuerdos. Muévelas a una memoria, o confirma que tienes respaldo para borrarlas.", items: items.filter(i => i.tipo === "foto" && galeria(i) && i.dias > edad && libre(i)) },
+    { id: "camvideo", nivel: "alto", t: `Videos de tu galería de más de ${A}`, d: "Lo que más ocupa. Muévelos a una memoria, o confirma que tienes respaldo para borrarlos.", items: items.filter(i => i.tipo === "video" && galeria(i) && i.dias > edad && libre(i)) },
+    { id: "grande", nivel: "revisar", t: "Videos grandes recientes", d: "Más de 100 MB y más nuevos. Solo para que los revises.", items: items.filter(i => i.tipo === "video" && i.tam >= 100 * MB && i.dias <= edad && libre(i)) },
   ];
   const porTipo = {}; items.forEach(i => porTipo[i.tipo] = (porTipo[i.tipo] || 0) + i.tam);
-  return { cats, grupos, n: items.length, total: items.reduce((s, i) => s + i.tam, 0), porTipo, modoCarpeta, wa: items.filter(i => i.wa).reduce((s, i) => s + i.tam, 0) };
+  return { cats, grupos, items, n: items.length, total: items.reduce((s, i) => s + i.tam, 0), porTipo, modoCarpeta, wa: items.filter(i => i.wa).reduce((s, i) => s + i.tam, 0) };
 }
 const suma = arr => arr.reduce((s, i) => s + i.tam, 0);
 const elegidos = c => c.items.filter(i => !excluidos.has(i.key));
-const seguras = () => resultado.cats.filter(c => c.seguro);
-function guardarUltimo() { const u = { t: hoy(), seguro: seguras().reduce((s, c) => s + suma(c.items), 0), revisar: resultado.cats.filter(c => !c.seguro).reduce((s, c) => s + suma(c.items), 0), n: resultado.n }; guardar("ultimo", u); db.set("ultimo", u); }
+const deNivel = n => resultado.cats.filter(c => c.nivel === n);
+const enPlan = () => resultado.cats.filter(c => c.nivel !== "revisar" && plan[c.id] && elegidos(c).length);
+function seleccion(modo) {   // qué se borra y qué se mueve con el plan actual
+  const sel = enPlan();
+  if (modo === "mover") return { borrar: sel.filter(c => c.nivel === "seguro"), mover: sel.filter(c => c.nivel !== "seguro") };
+  return { borrar: sel.filter(c => c.nivel !== "alto" || respaldoOk()), mover: [] };
+}
+function guardarUltimo() { const u = { t: hoy(), seguro: suma(deNivel("seguro").flatMap(c => c.items)), revisar: suma(resultado.cats.filter(c => c.nivel !== "seguro").flatMap(c => c.items)), n: resultado.n }; guardar("ultimo", u); db.set("ultimo", u); }
 const NOMTIPO = { foto: "Fotos", video: "Videos", audio: "Audios", doc: "Documentos", apk: "Instaladores", otro: "Otros" };
 function pintarResultado() {
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
-  const r = resultado, seguro = seguras().reduce((s, c) => s + suma(c.items), 0), revisar = r.cats.filter(c => !c.seguro).reduce((s, c) => s + suma(c.items), 0);
-  const max = Math.max(1, ...r.cats.map(c => suma(c.items))), puedeBorrar = r.modoCarpeta && !ejemplo;
+  const r = resultado, puedeBorrar = r.modoCarpeta && !ejemplo;
+  const seguro = suma(deNivel("seguro").flatMap(c => c.items)), viejo = suma(r.cats.filter(c => c.nivel === "medio" || c.nivel === "alto").flatMap(c => c.items));
+  const max = Math.max(1, ...r.cats.map(c => suma(c.items)));
   let h = ejemplo ? `<div class="aviso info">Ejemplo de cómo se ve un análisis (no son tus archivos). Agrega una carpeta arriba y pulsa «Analizar».</div>` : "";
   h += `<div class="card"><div class="kpis">
     <div class="kpi"><div class="sub">Revisado</div><div class="num">${tam(r.total)}</div><div class="sub">${r.n} archivos</div></div>
     <div class="kpi"><div class="sub">Sin riesgo</div><div class="num" style="color:var(--verde)">${tam(seguro)}</div><div class="sub">copias, stickers, .apk</div></div>
-    <div class="kpi"><div class="sub">Para revisar</div><div class="num" style="color:var(--ambar)">${tam(revisar)}</div><div class="sub">tú decides</div></div>
+    <div class="kpi"><div class="sub">Viejo</div><div class="num" style="color:var(--ambar)">${tam(viejo)}</div><div class="sub">más de ${anios()}</div></div>
     <div class="kpi"><div class="sub">De WhatsApp</div><div class="num">${tam(r.wa)}</div><div class="sub">del total</div></div></div>
-    ${puedeBorrar && seguro > 0 ? `<div class="acciones"><button class="ok" id="btn-todo" style="width:100%"></button></div>` : ""}
-    ${!puedeBorrar && !ejemplo && seguro > 0 ? `<p class="nota">Para borrar desde aquí, analiza con «Agregar carpeta» en la app instalada. Si no, usa ${marca === "samsung" ? "Mis archivos → Analizar almacenamiento → Archivos duplicados" : "Files de Google → Limpiar → Duplicados"}.</p>` : ""}
     <div style="margin-top:14px">${r.cats.filter(c => c.items.length).map(c => `<div class="barra"><span>${esc(c.t)}</span><span class="p"><i style="width:${suma(c.items) / max * 100}%;background:${COL[c.id]}"></i></span><b>${tam(suma(c.items))}</b></div>`).join("")}</div>
     <p class="nota">Por tipo: ${Object.entries(r.porTipo).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${NOMTIPO[k]} ${tam(v)}`).join(" · ") || "—"}</p></div>`;
+  const porAnio = {}; (r.items || []).forEach(i => { const y = new Date(i.fecha).getFullYear(); const a = porAnio[y] || (porAnio[y] = { n: 0, b: 0 }); a.n++; a.b += i.tam; });
+  const listaA = Object.keys(porAnio).sort(), maxA = Math.max(1, ...Object.values(porAnio).map(x => x.b)), limite = new Date(hoy() - edad * DIA).getFullYear();
+  const nViejo = (r.items || []).filter(i => i.dias > edad && !i.sticker).length;
+  if (listaA.length) h += `<div class="card"><h3>Tu espacio por año</h3><p class="sub" style="margin:4px 0 6px">Toca un año para ver sus fotos y videos en miniatura y elegir qué quitar.</p>
+    ${listaA.map(y => `<button class="anio" data-anio="${y}"><span>${y}</span><span class="p"><i style="width:${porAnio[y].b / maxA * 100}%;background:${+y <= limite ? "var(--ambar)" : "var(--azul2)"}"></i></span><b>${tam(porAnio[y].b)}</b><small>${porAnio[y].n}</small></button>`).join("")}
+    ${nViejo ? `<div class="acciones"><button class="pri" id="btn-viejo" style="width:100%">Ver todo lo de más de ${anios()} (${nViejo})</button></div>` : ""}</div>`;
+  const hayAlto = r.cats.some(c => c.nivel === "alto" && c.items.length);
+  h += `<div class="card" id="plan"><h3>Limpieza en 1 toque</h3><p class="sub" style="margin:4px 0 0">Marca qué limpiar. Tu plan se guarda: la próxima vez solo tocas «Limpiar ahora» en Inicio.</p>
+    <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px"><span class="sub">Lo que tenga más de:</span>
+      <div class="seg" id="p-edad"><button data-e="365" class="${edad < 730 ? "on" : ""}">1 año</button><button data-e="730" class="${edad >= 730 ? "on" : ""}">2 años</button></div></div>
+    <div style="margin-top:6px">${r.cats.filter(c => c.nivel !== "revisar").map(c => `<label class="plan-fila ${c.items.length ? "" : "vacia"}"><input type="checkbox" data-plan="${c.id}" ${plan[c.id] ? "checked" : ""} ${c.items.length ? "" : "disabled"}>
+      <span><b>${esc(c.t)}</b><small><span class="tag" style="background:${NIVEL[c.nivel][1]}">${NIVEL[c.nivel][0]}</span>${c.items.length} archivos · ${tam(suma(c.items))}</small></span></label>`).join("")}</div>
+    ${hayAlto ? `<label class="respaldo"><input type="checkbox" id="p-respaldo" ${respaldoOk() ? "checked" : ""}><span><b>Ya respaldé mis fotos y videos</b> (Google Fotos o PC). Sin esto, las fotos y videos de tu galería solo se pueden mover, no borrar.</span></label>` : ""}
+    <div class="acciones"><button class="ok" id="btn-limpiar" style="flex:1 1 12em"></button><button id="btn-mover" style="flex:1 1 12em"></button></div>
+    <p class="nota" id="p-nota"></p></div>`;
   for (const c of r.cats) {
     if (!c.items.length) continue;
-    const marcar = puedeBorrar && c.seguro;
+    const marcar = puedeBorrar && c.nivel !== "revisar";
     const lista = c.id === "dup" ? r.grupos.slice(0, 80).map(g => `<div class="grupo">${g.map((it, k) => fila(it, k === 0 ? "Se queda" : "Copia", marcar && k > 0)).join("")}</div>`).join("")
       : c.items.slice().sort((a, b) => b.tam - a.tam).slice(0, 150).map(it => fila(it, "", marcar)).join("");
-    const pie = c.seguro ? (marcar ? `<button class="peligro" data-borrar="${c.id}"></button><p class="nota" style="width:100%">Desmarca lo que quieras conservar.</p>` :
-      `<p class="nota">${ejemplo ? "En tu análisis aquí aparece el botón para borrar." : "Borrar desde aquí solo es posible con «Agregar carpeta»."}</p>`) :
-      `<p class="nota">Bórralos desde ${marca === "samsung" ? "Galería o Mis archivos" : "Google Fotos o Files de Google"} (tienen papelera). Antes respáldalos (pestaña Mover).</p>`;
+    const pie = c.nivel === "revisar" ? `Bórralos desde ${marca === "samsung" ? "Galería o Mis archivos" : "Google Fotos o Files de Google"} (tienen papelera).` : marcar ? "Desmarca lo que quieras conservar." : "";
     const mas = c.id === "dup" ? Math.max(0, r.grupos.length - 80) : Math.max(0, c.items.length - 150);
     h += `<details class="cat" data-c="${c.id}"><summary><span class="ico" style="background:${COL[c.id]}">${c.items.length > 999 ? "999+" : c.items.length}</span>
       <div style="flex:1"><h3>${esc(c.t)}</h3><div class="sub">${esc(c.d)}</div></div><b style="white-space:nowrap">${tam(suma(c.items))}</b></summary>
-      <div class="cuerpo">${c.seguro ? '<span class="tag" style="background:var(--verde)">Sin riesgo</span>' : '<span class="tag" style="background:var(--ambar)">Revisar</span>'}
-      <div class="lista">${lista}</div>${mas ? `<p class="nota">Y ${mas} ${c.id === "dup" ? "grupos" : "archivos"} más${marcar ? " (también se incluyen al borrar)" : ""}.</p>` : ""}
-      <div class="acciones">${pie}</div></div></details>`;
+      <div class="cuerpo"><span class="tag" style="background:${NIVEL[c.nivel][1]}">${NIVEL[c.nivel][0]}</span>
+      <div class="lista">${lista}</div>${mas ? `<p class="nota">Y ${mas} ${c.id === "dup" ? "grupos" : "archivos"} más${marcar ? " (también se incluyen)" : ""}.</p>` : ""}
+      ${pie ? `<p class="nota">${pie}</p>` : ""}</div></details>`;
   }
-  if (!r.cats.some(c => c.items.length)) h += `<div class="aviso bien">Todo en orden: no se encontró nada para borrar.</div>`;
+  if (!r.cats.some(c => c.items.length)) h += `<div class="aviso bien">Todo en orden: no se encontró nada para limpiar.</div>`;
   $("#a-resultado").innerHTML = h;
   $$("#a-resultado details.cat").forEach(d => d.addEventListener("toggle", () => miniaturas(d), { once: true }));
-  $$("[data-borrar]").forEach(b => b.onclick = () => pedirBorrado([b.dataset.borrar]));
-  if ($("#btn-todo")) $("#btn-todo").onclick = () => pedirBorrado(seguras().map(c => c.id));
+  $$("#p-edad button").forEach(b => b.onclick = () => { edad = +b.dataset.e; guardar("edad", edad);
+    resultado = Object.assign(armar(resultado.items, resultado.grupos, resultado.modoCarpeta), ejemplo ? { total: resultado.total, n: resultado.n, porTipo: resultado.porTipo, wa: resultado.wa } : {});
+    if (!ejemplo) guardarUltimo(); pintarResultado(); pintarInicio(); });
+  $$("#a-resultado [data-plan]").forEach(i => i.onchange = () => { if (i.checked) plan[i.dataset.plan] = 1; else delete plan[i.dataset.plan]; guardar("plan", plan); botones(); });
+  if ($("#p-respaldo")) $("#p-respaldo").onchange = e => { respaldo = e.target.checked ? hoy() : 0; guardar("respaldo", respaldo); botones(); };
+  $$("#a-resultado [data-anio]").forEach(b => b.onclick = () => abrirGaleria(`Año ${b.dataset.anio}`, resultado.items.filter(i => new Date(i.fecha).getFullYear() === +b.dataset.anio && !i.sticker)));
+  if ($("#btn-viejo")) $("#btn-viejo").onclick = () => abrirGaleria(`Todo lo de más de ${anios()}`, resultado.items.filter(i => i.dias > edad && !i.sticker));
+  $("#btn-limpiar").onclick = () => pedirAccion("borrar");
+  $("#btn-mover").onclick = () => pedirAccion("mover");
   $$("#a-resultado input[data-x]").forEach(i => i.onchange = () => { if (i.checked) excluidos.delete(i.dataset.x); else excluidos.add(i.dataset.x); i.closest(".item").classList.toggle("fuera", !i.checked); botones(); });
   botones();
 }
 function botones() {
-  if (!resultado) return;
-  $$("[data-borrar]").forEach(b => { const c = resultado.cats.find(x => x.id === b.dataset.borrar), e = elegidos(c); b.textContent = `Borrar ${e.length} (${tam(suma(e))})`; b.disabled = !e.length; });
-  const t = suma(seguras().flatMap(elegidos)); if ($("#btn-todo")) { $("#btn-todo").textContent = `Liberar ${tam(t)} sin riesgo`; $("#btn-todo").disabled = !t; }
+  if (!resultado || !$("#btn-limpiar")) return;
+  const puede = resultado.modoCarpeta && !ejemplo, b = seleccion("borrar"), m = seleccion("mover");
+  const tb = suma(b.borrar.flatMap(elegidos)), tm = suma(m.mover.flatMap(elegidos));
+  $("#btn-limpiar").textContent = `Limpiar ${tam(tb)}`; $("#btn-limpiar").disabled = !puede || !tb;
+  $("#btn-mover").textContent = `Mover ${tam(tm)} a una memoria`; $("#btn-mover").disabled = !puede || !tm;
+  const altoSinRespaldo = enPlan().some(c => c.nivel === "alto") && !respaldoOk();
+  $("#p-nota").textContent = ejemplo ? "En tu análisis real estos botones limpian de verdad." : !resultado.modoCarpeta ? "Para limpiar desde aquí, usa «Agregar carpeta» en la app instalada."
+    : altoSinRespaldo ? "Las fotos y videos de tu galería no se incluyen en «Limpiar» hasta que marques que tienes respaldo. «Mover» sí los incluye." : "";
 }
 function fila(it, etiqueta, conCheck) {
   const esFoto = it.tipo === "foto" && it.file && it.tam < 15 * MB, ruta = it.ruta.replace(/[^/]*$/, "");
-  return `<div class="item ${conCheck ? "conx" : ""} ${conCheck && excluidos.has(it.key) ? "fuera" : ""}">${conCheck ? `<input type="checkbox" data-x="${esc(it.key)}" ${excluidos.has(it.key) ? "" : "checked"} aria-label="Borrar ${esc(it.nombre)}">` : ""}
+  return `<div class="item ${conCheck ? "conx" : ""} ${conCheck && excluidos.has(it.key) ? "fuera" : ""}">${conCheck ? `<input type="checkbox" data-x="${esc(it.key)}" ${excluidos.has(it.key) ? "" : "checked"} aria-label="Incluir ${esc(it.nombre)}">` : ""}
     ${esFoto ? `<img class="mini" alt="" loading="lazy" decoding="async" data-k="${esc(it.key)}">` : `<span class="mini">${{ video: "video", audio: "audio", apk: "apk", foto: "foto" }[it.tipo] || "archivo"}</span>`}
     <div class="n">${etiqueta ? `<b>${etiqueta}:</b> ` : ""}${esc(it.nombre)}<small>${[esc(ruta), fecha(it.fecha) + " (" + hace(it.fecha) + ")"].filter(Boolean).join(" · ")}</small></div><b>${tam(it.tam)}</b></div>`;
 }
@@ -750,35 +846,137 @@ function miniaturas(d) {
     const u = URL.createObjectURL(it.file); urls.push(u); img.src = u; });
 }
 
-/* ───── borrar: nota, confirmación y controles extra ───── */
+/* ───── limpiar o mover: nota, confirmación y controles extra ───── */
 let pendiente = null;
-function pedirBorrado(ids) {
-  const cats = ids.map(id => resultado.cats.find(c => c.id === id)).filter(c => c && elegidos(c).length);
-  if (!cats.length) return;
-  pendiente = cats;
-  const total = suma(cats.flatMap(elegidos)), n = cats.reduce((s, c) => s + elegidos(c).length, 0);
-  $("#m-tit").textContent = `Borrar ${n} archivos (${tam(total)})`;
-  const filas = [["Qué borra", cats.map(c => `${c.t}: ${elegidos(c).length}`).join("\n")]];
-  if (cats.some(c => c.id === "dup")) filas.push(["Qué se queda", "1 copia de cada foto o video (la de la cámara o la más antigua). Antes de borrar se vuelve a revisar que esa copia siga ahí."]);
-  filas.push(["Cuidado", "En el celular esto no va a una papelera: se borra para siempre."], ["Antes", "Si quieres más tranquilidad, respalda primero (pestaña Mover)."]);
-  $("#m-dl").innerHTML = filas.map(([a, b]) => `<dt class="${a === "Cuidado" ? "cuidado" : ""}">${a}</dt><dd>${esc(b)}</dd>`).join("");
-  $("#m-check").checked = false; $("#m-check").disabled = false; $("#m-si").disabled = true; $("#m-si").textContent = "Borrar";
+const lineas = cats => cats.map(c => `${c.t}: ${elegidos(c).length}`).join("\n");
+const COMO_MOVER = "Eliges una carpeta en tu memoria USB o tarjeta (si eliges una del mismo celular no se libera espacio). Cada archivo se copia ahí, se revisa que la copia esté completa y recién entonces se quita del celular. Si una copia falla, el original se queda.";
+function pedirAccion(modo) {
+  const sel = seleccion(modo);
+  if (!sel.borrar.length && !sel.mover.length) return;
+  const nb = sel.borrar.reduce((s, c) => s + elegidos(c).length, 0), nm = sel.mover.reduce((s, c) => s + elegidos(c).length, 0);
+  const tot = suma([...sel.borrar, ...sel.mover].flatMap(elegidos)), filas = [];
+  if (sel.mover.length) filas.push(["Se mueven", lineas(sel.mover)], ["Cómo", COMO_MOVER]);
+  if (sel.borrar.length) filas.push(["Se borran", lineas(sel.borrar)]);
+  if (sel.borrar.some(c => c.id === "dup")) filas.push(["Qué se queda", "1 copia de cada foto o video. Antes de borrar se vuelve a revisar que esa copia siga ahí."]);
+  const sinCasilla = sel.borrar.every(c => c.nivel === "seguro");
+  if (sel.borrar.length) filas.push(["Cuidado", sinCasilla ? "No va a una papelera, pero es basura: copias exactas, stickers viejos e instaladores." : "Lo que se borra no va a una papelera: es para siempre."]);
+  abrirConfirmacion({ titulo: modo === "mover" ? `Mover ${nm} archivos${nb ? ` y borrar ${nb}` : ""} (${tam(tot)})` : `Limpiar ${nb} archivos (${tam(tot)})`,
+    filas, sinCasilla, borrarItems: sel.borrar.flatMap(elegidos), moverItems: sel.mover.flatMap(elegidos) });
+}
+function abrirConfirmacion(p) {
+  pendiente = { ...p, destino: null };
+  $("#m-tit").textContent = p.titulo;
+  $("#m-dl").innerHTML = p.filas.map(([a, b]) => `<dt class="${a === "Cuidado" ? "cuidado" : ""}">${a}</dt><dd>${esc(b)}</dd>`).join("");
+  $("#m-check").checked = false; $("#m-check").disabled = false; $("#m-check").closest("label").hidden = p.sinCasilla;
+  $("#m-si").disabled = !p.sinCasilla; $("#m-si").textContent = p.moverItems.length ? "Elegir carpeta destino" : "Borrar";
+  $("#m-si").className = p.moverItems.length ? "pri" : "peligro";
   $("#modal").hidden = false; $("#m-no").focus();
 }
 $("#m-check").onchange = () => $("#m-si").disabled = !$("#m-check").checked;
 $("#m-no").onclick = () => { if ($("#m-si").dataset.ocupado) return; $("#modal").hidden = true; pendiente = null; };
 $("#modal").addEventListener("keydown", e => { if (e.key === "Escape") $("#m-no").click(); });
-$("#m-si").onclick = async () => {
-  const cats = pendiente; if (!cats || $("#m-si").dataset.ocupado) return;
-  $("#m-si").dataset.ocupado = "1"; $("#m-si").disabled = true; $("#m-check").disabled = true; $("#m-no").disabled = true;
-  let ok = 0, saltados = 0, libre = 0;
+
+/* ───── miniaturas por año: revisar con la vista y elegir qué quitar ───── */
+let gal = null;
+const miniCache = new Map();
+async function miniExif(file) {   // la miniatura que la cámara guarda dentro de la foto: carga al instante
   try {
-    for (const f of fuentes) {   // permiso para editar: solo ahora y solo en tus carpetas
-      if (await permiso(f.handle, "readwrite") !== "granted") throw new Error("No diste permiso para editar, así que no se borró nada.");
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o < v.byteLength - 10) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949, g16 = q => v.getUint16(q, le), g32 = q => v.getUint32(q, le);
+        const off0 = g32(t + 4), n0 = g16(t + off0), ifd1 = g32(t + off0 + 2 + n0 * 12);
+        if (!ifd1) return null;
+        const n1 = g16(t + ifd1); let ini = 0, lon = 0;
+        for (let i = 0; i < n1; i++) { const e = t + ifd1 + 2 + i * 12, tag = g16(e); if (tag === 0x0201) ini = g32(e + 8); if (tag === 0x0202) lon = g32(e + 8); }
+        if (!ini || !lon || t + ini + lon > file.size) return null;
+        return new Blob([file.slice(t + ini, t + ini + lon)], { type: "image/jpeg" });
+      }
+      if ((mk & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
     }
+  } catch (e) {}
+  return null;
+}
+function abrirGaleria(titulo, items) {
+  gal = { titulo, items: items.slice().sort((a, b) => a.fecha - b.fecha), sel: new Set(), n: 60 };
+  $("#galeria").hidden = false; pintarGaleria();
+}
+const etiquetaTipo = it => ({ video: "video", audio: "audio", apk: "apk", doc: "doc" }[it.tipo] || (it.tipo === "foto" ? "foto" : "archivo"));
+function pintarGaleria() {
+  const g = gal, vis = g.items.slice(0, g.n);
+  $("#g-tit").textContent = g.titulo;
+  $("#g-sub").textContent = `${g.items.length} archivos · ${tam(suma(g.items))}, del más viejo al más nuevo. Toca para marcar lo que quieres quitar.`;
+  $("#g-grilla").innerHTML = vis.map(it => `<button class="tile ${g.sel.has(it.key) ? "on" : ""}" data-g="${esc(it.key)}" aria-pressed="${g.sel.has(it.key)}" aria-label="${esc(it.nombre)}">${etiquetaTipo(it)}${it.tipo === "foto" && it.file ? `<img alt="" data-gk="${esc(it.key)}" hidden>` : ""}<span class="marca"></span><span class="info">${fecha(it.fecha)} · ${tam(it.tam)}</span></button>`).join("")
+    || `<p class="sub">No hay archivos aquí.</p>`;
+  $("#g-mas").hidden = g.items.length <= g.n; $("#g-mas").textContent = `Ver más (${g.items.length - g.n})`;
+  botonesGaleria(); cargarMinis(vis);
+}
+function botonesGaleria() {
+  const g = gal, sel = g.items.filter(i => g.sel.has(i.key)), puede = resultado.modoCarpeta && !ejemplo;
+  $("#g-mover").textContent = `Mover ${sel.length} a memoria (${tam(suma(sel))})`; $("#g-mover").disabled = !puede || !sel.length;
+  $("#g-borrar").textContent = `Borrar ${sel.length}`; $("#g-borrar").disabled = !puede || !sel.length;
+  $("#g-nota").textContent = ejemplo ? "Es un ejemplo: en tu análisis real aquí ves tus fotos." : !resultado.modoCarpeta ? "Para quitar desde aquí, usa «Agregar carpeta» en la app instalada." : "Si son recuerdos, mejor «Mover»: se copian a tu memoria y se verifican antes de quitarlos.";
+}
+function ponerMini(k, u) { const img = $(`#g-grilla img[data-gk="${CSS.escape(k)}"]`); if (img && !img.src) { img.onload = () => img.hidden = false; img.onerror = () => img.remove(); img.src = u; } }
+async function cargarMinis(vis) {
+  const pend = [];
+  vis.forEach(it => { if (it.tipo !== "foto" || !it.file) return; const u = miniCache.get(it.key); if (u) ponerMini(it.key, u); else pend.push(it); });
+  await pool(pend, 6, async it => {
+    if (!gal || $("#galeria").hidden) return;
+    let b = /\.jpe?g$/i.test(it.nombre) ? await miniExif(it.file) : null;
+    if (!b && it.tam < 15 * MB) b = it.file;
+    if (!b) return;
+    const u = URL.createObjectURL(b); miniCache.set(it.key, u); ponerMini(it.key, u);
+  });
+}
+function limpiarMinis() { miniCache.forEach(u => URL.revokeObjectURL(u)); miniCache.clear(); }
+$("#g-grilla").onclick = e => { const b = e.target.closest(".tile"); if (!b || !gal) return; const k = b.dataset.g;
+  if (gal.sel.has(k)) gal.sel.delete(k); else gal.sel.add(k); b.classList.toggle("on", gal.sel.has(k)); b.setAttribute("aria-pressed", gal.sel.has(k)); botonesGaleria(); };
+$("#g-todo").onclick = () => { gal.items.forEach(i => gal.sel.add(i.key)); pintarGaleria(); };
+$("#g-nada").onclick = () => { gal.sel.clear(); pintarGaleria(); };
+$("#g-mas").onclick = () => { gal.n += 60; pintarGaleria(); };
+$("#g-cerrar").onclick = () => { $("#galeria").hidden = true; gal = null; };
+const seleccionGaleria = () => gal.items.filter(i => gal.sel.has(i.key));
+$("#g-borrar").onclick = () => { const it = seleccionGaleria(); if (!it.length) return;
+  abrirConfirmacion({ titulo: `Borrar ${it.length} archivos (${tam(suma(it))})`, sinCasilla: false, borrarItems: it, moverItems: [],
+    filas: [["Se borran", `${it.length} archivos que marcaste en «${gal.titulo}»`], ["Cuidado", "No va a una papelera: es para siempre. Si son recuerdos, mejor «Mover»."]] }); };
+$("#g-mover").onclick = () => { const it = seleccionGaleria(); if (!it.length) return;
+  abrirConfirmacion({ titulo: `Mover ${it.length} archivos (${tam(suma(it))})`, sinCasilla: true, borrarItems: [], moverItems: it,
+    filas: [["Se mueven", `${it.length} archivos que marcaste en «${gal.titulo}»`], ["Cómo", COMO_MOVER]] }); };
+async function copiar(it, actual, base) {   // copia, verifica y devuelve true solo si la copia es idéntica
+  let d = base; for (const p of it.ruta.split("/").slice(0, -1)) d = await d.getDirectoryHandle(p, { create: true });
+  let nombre = it.nombre, ya = null;
+  try { ya = await (await d.getFileHandle(nombre)).getFile(); } catch (e) {}
+  if (ya && !(ya.size === actual.size && await huella(ya) === await huella(actual))) { const q = nombre.lastIndexOf("."); nombre = (q > 0 ? nombre.slice(0, q) : nombre) + "-" + Date.now() + (q > 0 ? nombre.slice(q) : ""); ya = null; }
+  if (!ya) { const w = await (await d.getFileHandle(nombre, { create: true })).createWritable(); await actual.stream().pipeTo(w); }
+  const copia = await (await d.getFileHandle(nombre)).getFile();
+  const ok = copia.size === actual.size && await huella(copia) === await huella(actual);
+  if (!ok && !ya) try { await d.removeEntry(nombre); } catch (e) {}   // una copia incompleta no debe parecer respaldo
+  return ok;
+}
+$("#m-si").onclick = async () => {
+  const p = pendiente; if (!p || $("#m-si").dataset.ocupado) return;
+  if (p.moverItems.length && !p.destino) {   // paso 1: elegir dónde mover (este toque abre la ventana de Android)
+    try {
+      const d = await window.showDirectoryPicker({ id: "optcel-destino", mode: "readwrite" });
+      for (const f of fuentes) if (await f.handle.isSameEntry(d) || await f.handle.resolve(d) || await d.resolve(f.handle)) throw new Error("Esa carpeta se cruza con las que estás limpiando. Elige una carpeta en tu memoria USB.");
+      p.destino = d; $("#m-si").textContent = `Mover ahora a «${d.name}»`; $("#m-si").disabled = false;
+    } catch (e) { if (e.name !== "AbortError") $("#m-tit").textContent = e.message || "No se pudo abrir esa carpeta."; }
+    return;
+  }
+  $("#m-si").dataset.ocupado = "1"; $("#m-si").disabled = true; $("#m-check").disabled = true; $("#m-no").disabled = true;
+  let borrados = 0, movidos = 0, saltados = 0, libre = 0;
+  try {
+    for (const f of fuentes) if (await permiso(f.handle, "readwrite") !== "granted") throw new Error("No diste permiso para editar, así que no se cambió nada.");
+    const base = p.destino ? await p.destino.getDirectoryHandle("Respaldo celular " + new Date().toISOString().slice(0, 10), { create: true }) : null;
     const grupoDe = new Map(); resultado.grupos.forEach(g => g.slice(1).forEach(i => grupoDe.set(i, g)));
-    const lista = cats.flatMap(elegidos); let k = 0;
-    await pool(lista, 3, async it => {
+    const tareas = [...p.borrarItems.map(it => [it, "borrar"]), ...p.moverItems.map(it => [it, "mover"])];
+    let k = 0;
+    await pool(tareas, p.destino ? 2 : 3, async ([it, accion]) => {
       try {
         if (!it.dir || !it.h) { saltados++; return; }
         const actual = await it.h.getFile();   // que no haya cambiado desde el análisis
@@ -786,18 +984,21 @@ $("#m-si").onclick = async () => {
         const g = grupoDe.get(it);
         if (g) { const q = g[0]; if (!q.h || await q.h.isSameEntry(it.h)) { saltados++; return; }   // la que se queda sigue ahí y es otra
           const qf = await q.h.getFile(); if (qf.size !== it.tam) { saltados++; return; } }
-        await it.dir.removeEntry(it.nombre); ok++; libre += it.tam; it.borrado = true;
+        if (accion === "mover" && !(await copiar(it, actual, base))) { saltados++; return; }
+        await it.dir.removeEntry(it.nombre); libre += it.tam; it.borrado = true; if (accion === "mover") movidos++; else borrados++;
       } catch (e) { saltados++; }
-      $("#m-si").textContent = `Borrando… ${++k} de ${lista.length}`;
+      $("#m-si").textContent = `${p.destino ? "Moviendo" : "Borrando"}… ${++k} de ${tareas.length}`;
     });
+    resultado.items = resultado.items.filter(i => !i.borrado);
     resultado.cats.forEach(c => c.items = c.items.filter(i => !i.borrado));
     resultado.grupos = resultado.grupos.map(g => g.filter(i => !i.borrado)).filter(g => g.length > 1);
-    resultado.n -= ok; resultado.total -= libre;
+    resultado.n -= borrados + movidos; resultado.total -= libre;
     guardar("liberado", leer("liberado", 0) + libre); guardarUltimo();
-    $("#a-estado").textContent = `Listo: ${ok} archivos borrados, ${tam(libre)} liberados${saltados ? `. ${saltados} se dejaron sin tocar por seguridad` : ""}.`;
-  } catch (e) { $("#a-estado").textContent = e.message || "No se pudo borrar."; }
+    $("#a-estado").textContent = `Listo: ${tam(libre)} liberados en el celular` + (borrados ? `, ${borrados} borrados` : "") + (movidos ? `, ${movidos} movidos a «${p.destino.name}»` : "") + (saltados ? `. ${saltados} se dejaron sin tocar por seguridad` : "") + ".";
+  } catch (e) { $("#a-estado").textContent = e.message || "No se pudo terminar."; }
   delete $("#m-si").dataset.ocupado; $("#m-no").disabled = false;
   $("#modal").hidden = true; pendiente = null;
+  if (gal) { gal.items = gal.items.filter(i => !i.borrado); gal.sel = new Set([...gal.sel].filter(k => gal.items.some(i => i.key === k))); pintarGaleria(); }
   pintarResultado(); pintarInicio();
 };
 
@@ -814,20 +1015,24 @@ function pintarInicio() {
     med.innerHTML = `<i style="width:${(usado - s - rv) / tot * 100}%;background:var(--azul2)"></i><i style="width:${rv / tot * 100}%;background:var(--ambar)"></i><i style="width:${s / tot * 100}%;background:var(--verde)"></i>`;
     $("#i-ir-equipo").textContent = "Cambiar datos";
   } else { $("#i-libre").textContent = "—"; $("#i-libre").style.color = ""; $("#i-libre-sub").textContent = "Pon tu espacio en «Mi celular» para verlo"; med.innerHTML = ""; $("#i-ir-equipo").textContent = "Poner mis datos"; }
-  const chips = [eq.modelo && ["Modelo", eq.nombre || (/^SM-/i.test(eq.modelo) ? "Galaxy " + eq.modelo : eq.modelo)], eq.android && ["Android", eq.android], eq.ram && ["RAM", eq.ram >= 8 ? "8 GB+" : eq.ram + " GB"], eq.hz && ["Pantalla", eq.hz + " Hz"], eq.bat != null && ["Batería", eq.bat + " %"], leer("liberado", 0) > 0 && ["Liberado aquí", tam(leer("liberado", 0))], u && ["Último análisis", hace(u.t)]].filter(Boolean);
+  const chips = [eq.modelo && ["Modelo", eq.nombre || (/^SM-/i.test(eq.modelo) ? "Galaxy " + eq.modelo : eq.modelo)], eq.android && ["Android", eq.android], eq.ram && ["RAM", eq.ram >= 8 ? "8 GB+" : eq.ram + " GB"], eq.hz && ["Pantalla", hzTexto()], eq.bat != null && ["Batería", eq.bat + " %"], leer("liberado", 0) > 0 && ["Liberado aquí", tam(leer("liberado", 0))], u && ["Último análisis", hace(u.t)]].filter(Boolean);
   $("#i-chips").innerHTML = chips.map(([a, b]) => `<span class="chip">${a}: <b>${esc(b)}</b></span>`).join("");
   const n = CONSEJOS.filter(c => hechos[c.id]).length;
   $("#i-prog").style.width = (n / CONSEJOS.length * 100) + "%";
   $("#i-prog-txt").textContent = `${n} de ${CONSEJOS.length} consejos hechos`;
   const pasos = [];
-  const hayLista = resultado && !ejemplo;
-  if (hayLista && seguro > 0 && resultado.modoCarpeta) pasos.push(["#107C10", `Libera ${tam(seguro)} sin riesgo`, "Copias exactas, stickers viejos e instaladores.", "analizar"]);
-  else if (fuentes.length) pasos.push(["#6B2FBA", "Analizar ahora", u ? `Último análisis ${hace(u.t)}. Tus carpetas ya están guardadas.` : "Tus carpetas ya están guardadas.", "analizar-ya"]);
+  const hayLista = resultado && !ejemplo && resultado.modoCarpeta, tPlan = hayLista ? suma(seleccion("borrar").borrar.flatMap(elegidos)) : 0;
+  if (hayLista && tPlan > 0) pasos.push(["#107C10", `Limpiar ${tam(tPlan)} con tu plan`, "Ya está analizado: revisa y confirma.", "plan"]);
+  else if (fuentes.length) pasos.push(["#107C10", "Limpiar ahora", (u ? `Último análisis ${hace(u.t)}. ` : "") + "Analiza tus carpetas y limpia con tu plan en un toque.", "limpiar-ya"]);
   else pasos.push(["#6B2FBA", "Analiza tus fotos y videos", "Encuentra copias exactas, stickers viejos y videos pesados.", "analizar"]);
   CONSEJOS.filter(c => !hechos[c.id]).slice(0, 3).forEach(c => pasos.push([GRUPOS[c.g][1], c.t, c.para, "consejos"]));
   $("#i-pasos").innerHTML = pasos.map(([col, t, s, dest]) => `<div class="consejo" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center">
     <span class="ico" style="background:${col};width:28px;height:28px"></span><div><b>${esc(t)}</b><div class="sub">${esc(s)}</div></div><button data-ir="${dest}" style="min-height:40px">Ir</button></div>`).join("");
-  $$("#i-pasos [data-ir]").forEach(b => b.onclick = () => { if (b.dataset.ir === "analizar-ya") { ir("analizar"); if (!ctx && fuentes.length) $("#btn-analizar").click(); } else ir(b.dataset.ir); });
+  $$("#i-pasos [data-ir]").forEach(b => b.onclick = () => {
+    const d = b.dataset.ir;
+    if (d === "limpiar-ya") { ir("analizar"); if (!ctx && fuentes.length) { autoLimpiar = true; $("#btn-analizar").click(); } }
+    else if (d === "plan") { ir("analizar"); $("#plan").scrollIntoView(); pedirAccion("borrar"); }
+    else ir(d); });
 }
 
 /* ───── ejemplo inicial (marcado como ejemplo, no se guarda) ───── */
@@ -836,15 +1041,16 @@ function ejemploInicial() {
   const mk = (nombre, ruta, mb, dias, extra = {}) => ({ nombre, ruta: ruta + nombre, key: "e" + k++, tam: mb * MB, fecha: t0 - dias * DIA, dias, tipo: tipoDe(nombre), ...extra });
   const a = mk("IMG-20240312-WA0007.jpg", "WhatsApp Images/", 2.1, 640, { wa: true }), a2 = mk("IMG_20240312_101522.jpg", "DCIM/Camera/", 2.1, 640);
   const v = mk("VID-20250105-WA0002.mp4", "WhatsApp Video/", 48, 340, { wa: true }), v2 = mk("VID_20250105_183012.mp4", "DCIM/Camera/", 48, 340);
-  const st = Array.from({ length: 6 }, (_, i) => mk(`STK-2022061${i}-WA000${i}.webp`, "WhatsApp Stickers/", 0.03, 900 + i * 10, { sticker: true }));
-  resultado = { grupos: [[a2, a], [v2, v]], n: 1834, total: 4.6 * GB, porTipo: { foto: 2.1 * GB, video: 2.3 * GB, audio: 0.1 * GB, apk: 0.1 * GB }, modoCarpeta: false, wa: 1.2 * GB, cats: [
-    { id: "dup", t: "Copias exactas", d: "Iguales byte por byte. Se queda 1 de cada una.", seguro: true, items: [a, v] },
-    { id: "sticker", t: "Stickers de más de 2 años", d: "Guardados por WhatsApp.", seguro: true, items: st },
-    { id: "apk", t: "Instaladores de apps (.apk)", d: "El instalador sobra.", seguro: true, items: [mk("tiktok-lite.apk", "Download/", 62, 120)] },
-    { id: "video", t: "Videos grandes o viejos", d: "Respáldalos y bórralos desde Google Fotos o la Galería.", items: [mk("VID_20231224_235901.mp4", "DCIM/Camera/", 1840, 720), mk("VID_20250214_201010.mp4", "DCIM/Camera/", 612, 300)] },
-    { id: "vieja", t: "Fotos de más de 2 años", d: "Si ya están respaldadas, puedes quitarlas.", items: Array.from({ length: 4 }, (_, i) => mk(`IMG_2022080${i + 1}_15300${i}.jpg`, "DCIM/Camera/", 3.4, 860 + i)) },
-    { id: "captura", t: "Capturas de más de 6 meses", d: "Revisa: a veces son comprobantes.", items: [mk("Screenshot_20250301-091200.png", "Pictures/Screenshots/", 0.9, 286, { captura: true })] },
-    { id: "audio", t: "Audios de WhatsApp de más de 1 año", d: "Notas de voz viejas.", items: [mk("PTT-20240722-WA0011.opus", "WhatsApp Voice Notes/", 0.4, 508, { wa: true })] } ] };
+  const items = [a, a2, v, v2,
+    ...Array.from({ length: 6 }, (_, i) => mk(`STK-2022061${i}-WA000${i}.webp`, "WhatsApp Stickers/", 0.03, 900 + i * 10, { sticker: true, wa: true })),
+    mk("tiktok-lite.apk", "Download/", 62, 120),
+    ...Array.from({ length: 5 }, (_, i) => mk(`IMG-2022050${i + 1}-WA00${i}.jpg`, "WhatsApp Images/", 0.2, 950 + i, { wa: true })),
+    mk("VID-20230811-WA0004.mp4", "WhatsApp Video/", 35, 860, { wa: true }),
+    mk("PTT-20230722-WA0011.opus", "WhatsApp Voice Notes/", 0.4, 880, { wa: true }),
+    mk("Screenshot_20250301-091200.png", "Pictures/Screenshots/", 0.9, 286, { captura: true }),
+    ...Array.from({ length: 4 }, (_, i) => mk(`IMG_2022080${i + 1}_15300${i}.jpg`, "DCIM/Camera/", 3.4, 860 + i)),
+    mk("VID_20231224_235901.mp4", "DCIM/Camera/", 1840, 740), mk("VID_20260214_201010.mp4", "DCIM/Camera/", 612, 300)];
+  resultado = Object.assign(armar(items, [[a2, a], [v2, v]], false), { n: 1834, total: 4.6 * GB, porTipo: { foto: 2.1 * GB, video: 2.3 * GB, audio: 0.1 * GB, apk: 0.1 * GB }, wa: 1.2 * GB });
   ejemplo = true; pintarResultado();
 }
 
