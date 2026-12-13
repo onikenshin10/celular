@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B3B78">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<title>Optimizador Celular</title>
+<meta name="claude:search" content="App para optimizar un celular Android o Samsung Galaxy: revisa fotos, videos, stickers, audios e instaladores, encuentra copias exactas y archivos viejos, y da consejos agrupados para espacio, WhatsApp, fluidez, batería y seguridad. Se ve como una app de ajustes azul con pestañas abajo, medidor de almacenamiento y tarjetas con casillas. También llamada limpiador de celular, optimizador de Android o liberador de espacio.">
+<meta name="claude:viewport-fit-sides" content="cover">
+</head>
+<body>
+<style>
+/* VOICE everyday tool, calm and careful (a phone is delicate)
+   IDEA the phone's own Settings app: blue header, coloured icon badges, rows you tick, same family as the PC optimizer
+   PICTURE the storage meter of the phone, drawn large: used, free and what can be freed, updated by the analysis
+   COLOUR white ground, deep blue #0B3B78 header field, section colours green/orange/purple/cyan as badges; night navy
+   TYPE Space Grotesk 700 for titles and big figures + Inter for text
+   LAYOUT phone: header, meter, content, bottom tab bar; laptop: same column centred at 720px with the tab bar under the header */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#141a24,#e9eef7);--sub:light-dark(#566173,#a5b2c6);--line:light-dark(#e3e8f0,#24314a);--card:light-dark(#ffffff,#111b2e);--soft:light-dark(#f1f5fb,#16233b);--azul:#0B3B78;--azul2:light-dark(#0067C0,#4CC2FF);--verde:light-dark(#107C10,#5ad15a);--naranja:light-dark(#CA5010,#ff9a5c);--morado:light-dark(#6B2FBA,#b48cff);--rojo:light-dark(#C42B1C,#ff7b70);--ambar:light-dark(#9D5D00,#ffc75a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.15}
+.top{background:var(--azul);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:16px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top .in{max-width:720px;margin:auto;display:flex;align-items:center;gap:12px}
+.top h1{font-size:23px;margin:0}.top p{margin:2px 0 0;color:#bcd4f2;font-size:13px}
+.logo{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:none}
+main{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.vista{max-width:720px;margin:auto;padding-top:16px}
+h2{font-size:27px;margin:6px 0 4px}h3{font-size:18px;margin:0}
+.lead{color:var(--sub);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;align-items:flex-start}
+.ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;color:#fff;font-weight:700;font-size:14px}
+.ico svg{width:20px;height:20px}
+.sub{color:var(--sub);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 12px;font-size:14px}
+button{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+button.pri{background:var(--azul2);border-color:var(--azul2);color:light-dark(#fff,#06101f)}
+button.ok{background:var(--verde);border-color:var(--verde);color:light-dark(#fff,#04140a)}
+button.peligro{background:var(--rojo);border-color:var(--rojo);color:light-dark(#fff,#1b0605)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.medidor{height:26px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex;border:1px solid var(--line)}
+.medidor i{display:block;height:100%}
+.ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin-top:8px}
+.ley span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.big{font-size:clamp(32px,9vw,46px);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8em,100%),1fr));gap:10px}
+.kpi{background:var(--soft);border-radius:12px;padding:12px}
+.kpi .num{font-size:23px;font-weight:700}
+.barra{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.barra .p{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.barra .p i{display:block;height:100%;border-radius:4px}
+.barra b{white-space:nowrap;font-variant-numeric:tabular-nums}
+details.cat{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card)}
+details.cat>summary{list-style:none;cursor:pointer;padding:14px;display:flex;gap:12px;align-items:center}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat .cuerpo{padding:0 14px 14px}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff;white-space:nowrap}
+.lista{max-height:360px;overflow:auto;border-top:1px solid var(--line);margin-top:8px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) max-content;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.item.conx{grid-template-columns:28px 44px minmax(0,1fr) max-content}
+.item input{width:22px;height:22px;accent-color:var(--rojo)}
+.item .n{overflow-wrap:anywhere}.item small{color:var(--sub);display:block;overflow-wrap:anywhere}
+.item.fuera{opacity:.55}
+.mini{width:44px;height:44px;border-radius:8px;background:var(--soft);object-fit:cover;display:grid;place-items:center;font-size:11px;color:var(--sub)}
+.grupo{border-left:3px solid var(--morado);padding-left:10px;margin:8px 0}
+.consejo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.consejo:last-child{border-bottom:0}
+.consejo>input{width:24px;height:24px;margin-top:2px;accent-color:var(--verde)}
+.consejo.hecho h3{text-decoration:line-through;color:var(--sub)}
+.consejo ol{margin:8px 0 4px;padding-left:20px;font-size:15px}.consejo li{margin:4px 0}
+.nota{font-size:14px;color:var(--sub);margin:4px 0 0}.nota b{color:var(--ink)}
+.nota.cuidado,.nota.cuidado b{color:var(--rojo)}
+.lupa{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:var(--soft);border-radius:999px;padding:2px 10px;margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:6px 14px;font-size:14px}
+.seg button.on{background:var(--azul);color:#fff}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.filtros button{flex:none;white-space:nowrap;min-height:38px;padding:6px 12px;font-size:14px}
+.filtros button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.progreso{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.progreso i{display:block;height:100%;background:var(--verde);transition:width .2s}
+.aviso{border-radius:12px;padding:12px 14px;background:light-dark(#fff4e5,#2a1e08);border:1px solid light-dark(#f3c27a,#6b4a12);font-size:14px;margin:12px 0}
+.aviso.bien{background:light-dark(#e9f7ec,#0d2614);border-color:light-dark(#9ad3a5,#235c31)}
+.aviso.info{background:light-dark(#eaf3fc,#0f2140);border-color:light-dark(#a9cdf0,#24467a)}
+label.campo{display:grid;gap:4px;font-size:14px;color:var(--sub)}
+label.campo input,label.campo select{font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
+.fuente{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:4px 4px 4px 12px;font-size:14px}
+.fuente b{flex:1;overflow-wrap:anywhere}.fuente button{min-height:36px;padding:4px 10px;font-size:13px}
+.fuentes{display:grid;gap:6px;margin-top:10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:5}
+.tabs button{flex:1;max-width:144px;border:0;border-radius:0;background:none;padding:8px 2px 10px;font-size:12px;font-weight:600;color:var(--sub);display:grid;justify-items:center;gap:4px;min-height:0}
+.tabs button .ico{width:30px;height:30px;border-radius:8px;opacity:.55}
+.tabs button.on{color:var(--ink)}.tabs button.on .ico{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(5,10,20,.55);display:grid;place-items:end center;z-index:9;padding:16px}
+.modal .caja{background:var(--card);border-radius:16px;max-width:560px;width:100%;padding:18px;max-height:88vh;overflow:auto;margin-bottom:env(safe-area-inset-bottom,0px)}
+.modal dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;font-size:14px;margin:12px 0}
+.modal dt{font-weight:700;color:var(--azul2)}.modal dt.cuidado{color:var(--rojo)}.modal dd{margin:0;white-space:pre-line}
+.cargando{display:flex;gap:10px;align-items:center}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--azul2);animation:g 1s linear infinite;flex:none}
+@keyframes g{to{transform:rotate(1turn)}}
+details.tip{border-bottom:1px solid var(--line)}details.tip:last-child{border-bottom:0}
+details.tip>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 0}
+details.tip>summary::-webkit-details-marker{display:none}
+details.tip .cuerpo{padding:0 0 14px 38px}
+details.tip ol{margin:4px 0;padding-left:20px;font-size:15px}details.tip li{margin:4px 0}
+details.tip.hecho h3{color:var(--sub);text-decoration:line-through}
+.estado{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex:none}
+.flecha{color:var(--sub);font-size:20px;line-height:1;transition:transform .2s}details[open]>summary .flecha{transform:rotate(90deg)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;min-height:44px;text-decoration:none}
+.permiso{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.permiso:last-child{border-bottom:0}
+.permiso button{min-height:38px;padding:6px 12px;font-size:14px}
+.punto{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.perfil{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
+.nueva{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:8;background:var(--azul);color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
+.nueva button{min-height:36px;padding:4px 12px;font-size:14px}
+@media (max-width:430px){
+  body{font-size:15px}
+  .top{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}.top h1{font-size:19px}.top p{font-size:12px}.logo{width:34px;height:34px}
+  .vista{padding-top:10px}h2{font-size:22px}h3{font-size:16.5px}.lead{font-size:14px;margin-bottom:8px}
+  .card{padding:13px;margin:10px 0;border-radius:12px}
+  .kpi{padding:10px}.kpi .num{font-size:20px}.big{font-size:clamp(28px,9vw,40px)}
+  .consejo ol{font-size:14.5px}details.tip .cuerpo{padding-left:0}
+  .tabs button{font-size:11px;padding:6px 1px 8px}.tabs button .ico{width:28px;height:28px}
+  main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .item{grid-template-columns:40px minmax(0,1fr) max-content;gap:8px}.item.conx{grid-template-columns:26px 40px minmax(0,1fr) max-content}.mini{width:40px;height:40px}
+}
+@media (max-width:340px){.tabs button{font-size:10px}.barra{grid-template-columns:minmax(0,6em) minmax(0,1fr) max-content}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.progreso i{transition:none}.flecha{transition:none}}
+@media (min-width:760px){.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}main{padding-bottom:40px}.tabs button{font-size:13px}}
+@media (max-width:380px){.barra{grid-template-columns:minmax(0,7em) minmax(0,1fr) max-content}.top h1{font-size:21px}}
+</style>
+
+<header class="top"><div class="in">
+  <div class="logo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="#0B3B78"/><path d="M13 6l-4 7h3l-1 5 4-7h-3z" fill="#fff"/></svg></div>
+  <div><h1>Optimizador Celular</h1><p>Android y Samsung · no borra nada sin preguntarte</p></div>
+</div></header>
+
+<nav class="tabs" id="tabs">
+  <button data-t="inicio" class="on"><span class="ico" style="background:#0078D4"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span>Inicio</button>
+  <button data-t="analizar"><span class="ico" style="background:#6B2FBA"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>Analizar</button>
+  <button data-t="consejos"><span class="ico" style="background:#107C10"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M5 12l4 4 10-10"/></svg></span>Consejos</button>
+  <button data-t="mover"><span class="ico" style="background:#CA5010"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/></svg></span>Mover</button>
+  <button data-t="equipo"><span class="ico" style="background:#C239B3"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span>Mi celular</button>
+</nav>
+
+<main>
+<section class="vista" id="v-inicio">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap">
+      <div><div class="sub">Almacenamiento del celular</div><div class="big num" id="i-libre">—</div><div class="sub" id="i-libre-sub">Pon tu espacio en «Mi celular» para verlo</div></div>
+      <button id="i-ir-equipo">Poner mis datos</button>
+    </div>
+    <div class="medidor" style="margin-top:14px" id="i-medidor"></div>
+    <div class="ley"><span style="--c:var(--azul2)">Usado</span><span style="--c:var(--verde)">Se libera sin riesgo</span><span style="--c:var(--ambar)">Para revisar</span><span style="--c:var(--soft)">Libre</span></div>
+    <div class="chips" style="margin-top:12px" id="i-chips"></div>
+  </div>
+  <div class="card">
+    <h3>Tu siguiente paso</h3>
+    <div class="progreso" style="margin:10px 0 6px"><i id="i-prog" style="width:0"></i></div>
+    <div class="sub" id="i-prog-txt"></div>
+    <div id="i-pasos"></div>
+  </div>
+  <div class="card" id="i-instalar">
+    <h3>Tenerla como app</h3>
+    <p class="sub" style="margin:6px 0 0"><b>Chrome:</b> toca <b>⋮</b> → <b>Instalar app</b> (o Agregar a pantalla principal).<br><b>Samsung Internet:</b> toca <b>≡</b> → <b>Agregar página a</b> → <b>Pantalla de inicio</b>.<br>Así queda con su ícono y puede borrar copias.</p>
+    <div class="acciones"><button class="pri" id="btn-instalar" hidden>Instalar ahora</button></div>
+  </div>
+  <p class="sub" style="text-align:center">Optimizador Celular · versión 2.2 · diciembre 2026</p>
+</section>
+
+<section class="vista" id="v-analizar" hidden>
+  <h2>Revisar fotos y videos</h2>
+  <p class="lead">Encuentra copias exactas, stickers, videos pesados y archivos viejos. Mirar no cambia nada.</p>
+  <div class="card">
+    <div class="row"><span class="ico" style="background:#6B2FBA"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 7h6l2 2h10v10H3z"/></svg></span>
+      <div><h3>Elige qué revisar</h3>
+      <p class="sub" style="margin:4px 0 0">Agrega <b>DCIM</b>, <b>Pictures</b> y <b>Android › media › com.whatsapp › WhatsApp › Media</b>. Se guardan para la próxima vez.</p></div></div>
+    <div class="fuentes" id="a-fuentes"></div>
+    <div class="acciones">
+      <button class="pri" id="btn-carpeta">Agregar carpeta</button>
+      <button id="btn-archivos">Elegir fotos y videos</button>
+      <input type="file" id="in-archivos" multiple accept="image/*,video/*,audio/*,.apk,.webp,.opus" hidden>
+    </div>
+    <div class="acciones"><button class="ok" id="btn-analizar" disabled>Analizar</button><button id="btn-detener" hidden>Detener</button></div>
+    <div class="progreso" id="a-barra" style="margin-top:12px" hidden><i style="width:0"></i></div>
+    <div id="a-estado" class="sub" style="margin-top:8px" aria-live="polite"></div>
+    <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Qué permisos pide</summary>
+      <p class="nota">Solo acceso a las carpetas que tú eliges (ventana de Android) y, al borrar, permiso para editar. No pide cámara, ubicación ni contactos, y tus fotos no salen del celular. Android no deja elegir la carpeta Download entera ni la raíz del almacenamiento.</p>
+      <p class="nota"><b>Si no te deja elegir la carpeta de WhatsApp:</b> analiza DCIM y Pictures, y para WhatsApp usa Consejos → WhatsApp: limpia lo que ya ocupa.</p></details>
+  </div>
+  <div id="a-resultado"></div>
+</section>
+
+<section class="vista" id="v-consejos" hidden>
+  <h2>Consejos</h2>
+  <p class="lead">10 tarjetas con los pasos exactos. Cada una dice cómo volver atrás. Marca las que ya hiciste.</p>
+  <div class="card" style="padding:12px 16px">
+    <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="sub">Mi celular es:</span>
+      <div class="seg" id="c-marca"><button data-m="samsung">Samsung</button><button data-m="android">Otro Android</button></div></div>
+    <div class="progreso" style="margin-top:12px"><i id="c-prog" style="width:0"></i></div><div class="sub" id="c-prog-txt" style="margin-top:6px"></div>
+  </div>
+  <div class="filtros" id="c-filtros"></div>
+  <div class="card" id="c-lista" style="padding-block:0"></div>
+  <p class="sub">Si un nombre no coincide en tu celular, toca la lupa de Configuración y escribe la palabra indicada.</p>
+</section>
+
+<section class="vista" id="v-mover" hidden>
+  <h2>Mover y respaldar</h2>
+  <p class="lead">Antes de borrar fotos y videos importantes, guárdalos en otro lugar.</p>
+  <div id="m-lista"></div>
+</section>
+
+<section class="vista" id="v-equipo" hidden>
+  <h2>Mi celular</h2>
+  <p class="lead">Lo que se lee solo y lo que tú copias de Configuración. Con eso te dice si conviene comprar algo.</p>
+  <div class="card"><h3>Permisos de la app</h3><p class="sub" style="margin:4px 0 0">Todo es opcional y se puede quitar.</p><div id="e-permisos"></div></div>
+  <div class="card"><h3>Detectado</h3><div class="kpis" style="margin-top:12px" id="e-kpis"></div><div class="perfil" id="e-perfil" hidden></div><p class="nota" id="e-nota"></p></div>
+  <div class="card"><h3>Copia estos datos</h3>
+    <p class="sub" style="margin:4px 0 10px" id="e-ruta"></p>
+    <div class="campos">
+      <label class="campo">Espacio usado (GB)<input id="f-usado" type="number" inputmode="decimal" min="0" step="0.1" placeholder="ej. 98"></label>
+      <label class="campo">Espacio total (GB)<input id="f-total" type="number" inputmode="decimal" min="1" step="1" placeholder="ej. 128"></label>
+      <label class="campo">Salud de batería (%)<input id="f-bateria" type="number" inputmode="numeric" min="1" max="100" placeholder="si aparece"></label>
+      <label class="campo">¿Tiene ranura microSD?<select id="f-sd"><option value="">No sé</option><option value="si">Sí</option><option value="no">No</option></select></label>
+    </div>
+    <p class="nota cuidado" id="e-error"></p>
+  </div>
+  <div id="e-recs"></div>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="caja" role="dialog" aria-modal="true" aria-labelledby="m-tit">
+  <h3 id="m-tit"></h3><dl id="m-dl"></dl>
+  <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="m-check" style="width:22px;height:22px"> Entiendo y quiero continuar</label>
+  <div class="acciones" style="justify-content:flex-end"><button id="m-no">Cancelar</button><button class="peligro" id="m-si" disabled>Borrar</button></div>
+</div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KB = 1024, MB = 1048576, GB = 1073741824, DIA = 864e5;
+const tam = b => b <= 0 ? "0 MB" : b >= GB ? (b / GB).toFixed(1) + " GB" : b >= MB ? Math.round(b / MB) + " MB" : Math.max(1, Math.round(b / KB)) + " KB";
+const hoy = () => Date.now();
+const fecha = t => { const d = new Date(t); return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(); };
+const hace = t => { const d = (hoy() - t) / DIA; return d < 1 ? "hoy" : d < 60 ? "hace " + Math.round(d) + " días" : d < 730 ? "hace " + Math.round(d / 30) + " meses" : "hace " + Math.floor(d / 365) + " años"; };
+const guardar = (k, v) => { try { localStorage.setItem("optcel_" + k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem("optcel_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const COL = { dup: "var(--morado)", sticker: "#00A3A3", apk: "var(--naranja)", video: "var(--rojo)", vieja: "var(--ambar)", captura: "#0099BC", audio: "#5C6BC0" };
+async function pool(arr, n, fn, parar) {   // hace el trabajo de a varios a la vez (más rápido)
+  let i = 0;
+  const w = async () => { while (i < arr.length && !(parar && parar())) { const k = i++; await fn(arr[k], k); } };
+  await Promise.all(Array.from({ length: Math.min(n, arr.length) }, w));
+}
+
+/* ───── navegación ───── */
+function ir(t) {
+  $$(".vista").forEach(v => v.hidden = v.id !== "v-" + t);
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  window.scrollTo(0, 0);
+  try { history.replaceState(null, "", "#" + t); } catch (e) {}
+  if (t === "inicio") pintarInicio();
+}
+$$("#tabs button").forEach(b => b.onclick = () => ir(b.dataset.t));
+$("#i-ir-equipo").onclick = () => ir("equipo");
+
+/* ───── marca ───── */
+let marca = leer("marca", "");
+const textoDe = (p, m) => typeof p === "string" ? p : (p[m] ?? null);
+function ponerMarca(m, auto) { if (auto && leer("marca", "")) return; marca = m; if (!auto) guardar("marca", m); $$("#c-marca button").forEach(b => b.classList.toggle("on", b.dataset.m === (marca || "android"))); pintarConsejos(); pintarMover(); pintarEquipo(); }
+$$("#c-marca button").forEach(b => b.onclick = () => ponerMarca(b.dataset.m));
+
+/* ───── consejos agrupados ───── */
+const GRUPOS = { espacio: ["Espacio", "#107C10"], whatsapp: ["WhatsApp", "#128C4A"], fluidez: ["Fluidez", "#0078D4"], bateria: ["Batería", "#9D5D00"], seguridad: ["Seguridad", "#C42B1C"] };
+const CONSEJOS = [
+  { id: "limpieza", g: "espacio", t: "Limpieza del celular", para: "Borra basura, copias y archivos grandes que ya no usas.",
+    pasos: [{ samsung: "Galería → ≡ (Menú) → Limpiar → Eliminar duplicados. Solo aparece si hay copias.", android: "Abre Files de Google → Limpiar." },
+            { samsung: "Mis archivos → Analizar almacenamiento → revisa Archivos duplicados y Archivos grandes.", android: "Revisa Archivos basura, Duplicados y Archivos grandes; borra lo que no necesites." },
+            { samsung: "En Galería, un número sobre una foto agrupa fotos parecidas: ábrelo y deja la mejor.", android: null },
+            { samsung: "Configuración → Mantenimiento del dispositivo → Optimizar ahora.", android: null }],
+    abrir: [{ m: "android", t: "Abrir Files de Google", u: "https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.files" }],
+    volver: { samsung: "Galería y Mis archivos tienen Papelera: restaura desde ahí mientras no la vacíes.", android: "Lo borrado va a la Papelera de Files; se restaura mientras no la vacíes." }, cuidado: "En duplicados deja siempre una copia sin marcar.", buscar: { samsung: "mantenimiento", android: "almacenamiento" } },
+  { id: "fotos", g: "espacio", t: "Fotos y videos en la nube", para: "Quita del celular lo que ya está guardado en Google Fotos, sin perderlo.",
+    pasos: ["Google Fotos → tu foto de perfil → activa la copia de seguridad (mejor solo con Wi-Fi).",
+            "Cuando diga «Copia de seguridad completa»: tu foto de perfil → Liberar espacio del dispositivo.",
+            { samsung: null, android: "Opcional (Android 14 o más): Configuración → Almacenamiento → Almacenamiento inteligente." }],
+    abrir: [{ t: "Abrir Google Fotos", u: "https://photos.google.com/" }],
+    volver: "Las fotos siguen en Google Fotos; las ves o descargas cuando quieras.", cuidado: "Borrar una foto dentro de Google Fotos también la borra de la nube. Los 15 GB gratis se comparten con Gmail y Drive." },
+  { id: "apps", g: "espacio", t: "Apps que no usas", para: "Libera espacio y batería.",
+    pasos: ["Play Store → tu foto de perfil → Administrar apps y dispositivo → Administrar → ordena por «Menos usadas» y desinstala lo que no abres.",
+            "¿Quieres guardar tus datos? Configuración → Aplicaciones → la app → Archivar.",
+            "Apps pesadas (TikTok, Facebook, Instagram, Chrome): Configuración → Aplicaciones → la app → Almacenamiento → Borrar caché.",
+            "Apps de fábrica: si solo dice Desactivar, desactívala únicamente si la conoces (Facebook, Netflix o juegos preinstalados)."],
+    abrir: [{ t: "Abrir Play Store", u: "https://play.google.com/store/apps" }],
+    volver: "Se reinstala gratis desde Play Store; una app archivada vuelve con tus datos al tocar su ícono.", cuidado: "Nunca toques «Borrar datos» ni desactives Google Play, Servicios de Google, Teléfono, Mensajes o algo que diga Sistema o Servicio.", buscar: "aplicaciones" },
+  { id: "wa-limpiar", g: "whatsapp", t: "WhatsApp: limpia lo que ya ocupa", para: "Suele ser lo que más llena el celular.",
+    pasos: ["Guarda tus chats: WhatsApp → ⋮ → Ajustes → Chats → Copia de seguridad → Guardar.",
+            "Ajustes → Almacenamiento y datos → Administrar almacenamiento.",
+            "Revisa «Más de 5 MB», «Reenviados muchas veces» y los chats que más pesan. Borra lo que no necesites."],
+    volver: "Lo borrado solo vuelve si estaba en tu copia de seguridad." },
+  { id: "wa-prevenir", g: "whatsapp", t: "WhatsApp: que no se vuelva a llenar", para: "Evita que fotos, videos y stickers se acumulen solos.",
+    pasos: ["Ajustes → Almacenamiento y datos → Descarga automática: con datos móviles, nada; con Wi-Fi, solo fotos.",
+            "Ajustes → Chats → Visibilidad de archivos multimedia → apagado.",
+            "Ajustes → Privacidad → Duración predeterminada de los mensajes → 90 días (solo chats nuevos)."],
+    volver: "Todo se vuelve a activar en el mismo lugar.", cuidado: "No existe la opción de 30 días: son 24 horas, 7 días o 90 días. Para un chat que ya existe: entra al chat → su nombre → Mensajes temporales." },
+  { id: "pantalla", g: "fluidez", t: "Pantalla más fluida", para: "Todo se siente más rápido.",
+    pasos: [{ samsung: "Configuración → Pantalla → Fluidez de movimientos → Adaptable (hasta 120 Hz).", android: "Configuración → Pantalla → Frecuencia de actualización (o Smooth Display) → la más alta o Adaptable." },
+            { samsung: "Opcional: Configuración → Acerca del teléfono → Información de software → toca 7 veces «Número de compilación». Luego Opciones de desarrollador → las 3 «Escala de animación» en 0,5x.", android: "Opcional: Configuración → Acerca del teléfono → toca 7 veces «Número de compilación». Luego Sistema → Opciones de desarrollador → las 3 «Escala de animación» en 0,5x." },
+            "Quita fondos animados y widgets que no miras."],
+    volver: "Elige Estándar o 60 Hz y pon las animaciones en 1x.", cuidado: "120 Hz gasta un poco más de batería. En Opciones de desarrollador no cambies nada más.", buscar: { samsung: "fluidez", android: "frecuencia" } },
+  { id: "mantenimiento", g: "fluidez", t: "Mantenimiento automático", para: "Que el celular se ordene solo y esté al día.",
+    pasos: [{ samsung: "Configuración → Mantenimiento del dispositivo → Optimización automática → activa «Reiniciar cuando sea necesario».", android: "Reinícialo una vez por semana: mantén el botón de encendido → Reiniciar." },
+            { samsung: "Configuración → Actualización de software → Descargar e instalar.", android: "Configuración → Sistema → Actualización de software → Buscar actualizaciones." },
+            "Play Store → tu foto de perfil → Administrar apps y dispositivo → Actualizar todo.",
+            "No instales apps «limpiadoras» ni «aceleradoras»: gastan batería y muestran anuncios."],
+    volver: "El reinicio automático se apaga en el mismo lugar.", buscar: { samsung: "optimización automática", android: "actualización" } },
+  { id: "carga", g: "bateria", t: "Cuida la batería al cargar", para: "Que la batería dure más años.",
+    pasos: [{ samsung: "Configuración → Batería → Protección de la batería → Máxima (80, 85 o 90 %) o Adaptable.", android: "Configuración → Batería → Carga adaptable u Optimización de carga." },
+            "Usa el cargador original o uno certificado y no lo cargues muy caliente (por ejemplo, jugando)."],
+    volver: "Apágalo en el mismo lugar si un día necesitas el 100 %.", buscar: { samsung: "protección de la batería", android: "carga" } },
+  { id: "consumo", g: "bateria", t: "Gasta menos batería", para: "Más horas por carga.",
+    pasos: ["Configuración → Pantalla → Brillo adaptable y Modo oscuro.",
+            { samsung: "Configuración → Batería → Límites de uso en segundo plano → Poner apps no usadas en suspensión.", android: "Configuración → Aplicaciones → la app que más gasta → Uso de batería → Restringido." },
+            "Configuración → Ubicación → Permisos de apps → «Permitir solo mientras se usa»."],
+    volver: "Todo se cambia de vuelta en el mismo lugar.", cuidado: "No restrinjas WhatsApp ni apps de banco o mensajes: te avisarían tarde.", buscar: { samsung: "segundo plano", android: "uso de batería" } },
+  { id: "seguridad", g: "seguridad", t: "Celular seguro", para: "Evita apps dañinas y quita permisos de más.",
+    pasos: ["Play Store → tu foto de perfil → Play Protect → ⚙ → activa «Analizar apps con Play Protect».",
+            { samsung: "Configuración → Seguridad y privacidad → Bloqueador automático → activado (bloquea apps de fuera de las tiendas oficiales).", android: "Configuración → Aplicaciones → Acceso especial → Instalar apps desconocidas → todo en «No permitido»." },
+            "Configuración → busca «Administrador de permisos» → quita cámara, micrófono o ubicación a las apps que no los necesitan."],
+    volver: "Puedes permitir una app concreta si de verdad la necesitas.", buscar: "permisos" },
+];
+let hechos = leer("hechos2", {}), filtro = "todos";
+const LUPA = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>';
+function pintarConsejos() {
+  const m = marca || "android";
+  $("#c-filtros").innerHTML = [["todos", "Todos"], ...Object.entries(GRUPOS).map(([k, v]) => [k, v[0]])]
+    .map(([k, n]) => `<button data-f="${k}" class="${filtro === k ? "on" : ""}">${n}</button>`).join("");
+  $$("#c-filtros button").forEach(b => b.onclick = () => { filtro = b.dataset.f; pintarConsejos(); });
+  const abiertos = new Set($$("#c-lista details[open]").map(d => d.dataset.id));
+  $("#c-lista").innerHTML = CONSEJOS.filter(c => filtro === "todos" || c.g === filtro).map((c, i) => {
+    const pasos = c.pasos.map(p => textoDe(p, m)).filter(Boolean), bus = c.buscar ? textoDe(c.buscar, m) : null, hecho = !!hechos[c.id];
+    const links = (c.abrir || []).filter(a => !a.m || a.m === m);
+    return `<details class="tip ${hecho ? "hecho" : ""}" data-id="${c.id}" ${abiertos.has(c.id) ? "open" : ""}><summary>
+      <span class="estado" style="background:${hecho ? "var(--verde)" : GRUPOS[c.g][1]}">${hecho ? "✓" : CONSEJOS.indexOf(c) + 1}</span>
+      <div><h3>${esc(c.t)}</h3><div class="sub">${GRUPOS[c.g][0]} · ${esc(c.para)}</div></div><span class="flecha" aria-hidden="true">›</span></summary>
+    <div class="cuerpo"><ol>${pasos.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
+    <p class="nota"><b>Volver atrás:</b> ${esc(textoDe(c.volver, m))}</p>${c.cuidado ? `<p class="nota cuidado"><b>Cuidado:</b> ${esc(c.cuidado)}</p>` : ""}
+    ${bus ? `<span class="lupa">${LUPA}<span>En Configuración busca: <b>${esc(bus)}</b></span></span>` : ""}
+    <div class="acciones">${links.map(a => `<a class="btn" href="${a.u}" target="_blank" rel="noopener">${esc(a.t)}</a>`).join("")}<button class="${hecho ? "" : "ok"}" data-hecho="${c.id}">${hecho ? "Desmarcar" : "Ya lo hice"}</button></div></div></details>`; }).join("");
+  $$("#c-lista [data-hecho]").forEach(b => b.onclick = () => { const id = b.dataset.hecho; if (hechos[id]) delete hechos[id]; else hechos[id] = 1; guardar("hechos2", hechos);
+    if (hechos[id]) { const d = b.closest("details"); d.open = false; } pintarConsejos(); pintarInicio(); });
+  const n = CONSEJOS.filter(c => hechos[c.id]).length;
+  $("#c-prog").style.width = (n / CONSEJOS.length * 100) + "%";
+  $("#c-prog-txt").textContent = `${n} de ${CONSEJOS.length} hechos`;
+}
+
+/* ───── mover ───── */
+const MOVER = [
+  { t: "Tu computadora, por cable", c: "#107C10", pro: "Gratis, sin límite y lo más seguro para guardar años de fotos.", pasos: ["Conecta el cable USB y desbloquea el celular.", "Toca la notificación de USB → «Transferencia de archivos».", "En la PC: Este equipo → tu celular → DCIM → Camera. Copia a una carpeta, por ejemplo Imágenes\\Celular 2026.", "Abre algunas fotos en la PC para confirmar y recién ahí bórralas del celular."] },
+  { t: "Google Fotos (nube)", c: "#0078D4", pro: "Automático. Ojo: 15 GB gratis compartidos con Gmail y Drive; pasar fotos a Gmail no ahorra espacio.", pasos: ["Activa la copia de seguridad (pestaña Consejos → Fotos y videos en la nube)."] },
+  { t: "Memoria microSD", c: "#CA5010", pro: "Más espacio dentro del celular, si tiene ranura. Usa una de marca, clase A1 o A2.", pasos: [{ samsung: "Mis archivos → Almacenamiento interno → mantén presionada la carpeta → Mover → Tarjeta SD.", android: "Files de Google → Explorar → Almacenamiento interno → selecciona → ⋮ → Mover a → Tarjeta SD." }, "Cámara → Configuración → Ubicación de almacenamiento → Tarjeta SD (si aparece)."] },
+  { t: "Memoria USB tipo C", c: "#6B2FBA", pro: "Rápido, sin PC ni internet.", pasos: [{ samsung: "Conecta la memoria → Mis archivos → selecciona → Copiar → USB.", android: "Conecta la memoria → Files de Google → selecciona → ⋮ → Copiar a → USB." }, "Revisa que estén en la memoria y luego bórralos del celular."] },
+  { t: "Quick Share a la PC", c: "#0099BC", pro: "Sin cables, por Wi-Fi. La PC necesita la app Quick Share.", pasos: ["En el celular: selecciona fotos → Compartir → Quick Share → tu PC.", "Acepta en la PC; quedan en Descargas."] },
+];
+function pintarMover() {
+  const m = marca || "android";
+  const sinSD = $("#f-sd").value === "no", lista = sinSD ? [MOVER[0], MOVER[3], MOVER[1], MOVER[4]] : MOVER;
+  $("#m-lista").innerHTML = (sinSD ? `<div class="aviso info">Tu celular no tiene ranura microSD: la memoria USB tipo C es la forma más rápida de liberar espacio sin PC.</div>` : "") + lista.map((x, i) => `<div class="card"><div class="row"><span class="ico" style="background:${x.c}">${i + 1}</span>
+    <div><h3>${esc(x.t)}</h3><p class="nota">${esc(x.pro)}</p><ol style="margin:8px 0 0;padding-left:20px;font-size:15px">${x.pasos.map(p => textoDe(p, m)).filter(Boolean).map(p => `<li>${esc(p)}</li>`).join("")}</ol></div></div></div>`).join("");
+}
+
+/* ───── mi celular ───── */
+let eq = { esAndroid: /android/i.test(navigator.userAgent) };
+const SAMSUNG = { S721: "S24 FE", S921: "S24", S926: "S24+", S928: "S24 Ultra", S731: "S25 FE", S931: "S25", S936: "S25+", S938: "S25 Ultra", S711: "S23 FE", S911: "S23", S916: "S23+", S918: "S23 Ultra",
+  A155: "A15", A156: "A15 5G", A165: "A16", A166: "A16 5G", A256: "A25", A266: "A26", A356: "A35", A366: "A36", A556: "A55", A566: "A56", A055: "A05", A057: "A05s" };
+const FICHA = { S721: "8 GB de RAM · 120 Hz · batería de 4700 mAh · sin microSD · USB-C con memoria USB · hasta 7 versiones de Android" };
+function perfil() {   // nombre comercial y datos fijos del modelo, para no tener que escribirlos
+  const m = (eq.modelo || "").toUpperCase().match(/^SM-([AS]\d{3})/);
+  if (!m) return;
+  eq.codigo = m[1]; if (SAMSUNG[m[1]]) eq.nombre = "Galaxy " + SAMSUNG[m[1]];
+  eq.sinSD = m[1][0] === "S";   // la serie S no tiene microSD desde el S21
+  if (eq.sinSD && !$("#f-sd").value) { $("#f-sd").value = "no"; guardar("datos", datos()); }
+}
+function medirHz() {
+  return new Promise(res => {
+    const ts = [], fin = setTimeout(() => res(null), 2500);
+    const f = t => { ts.push(t); if (ts.length < 70) return requestAnimationFrame(f); clearTimeout(fin);
+      const d = []; for (let i = 10; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); d.sort((a, b) => a - b);
+      const hz = 1000 / d[d.length >> 1]; res([60, 90, 120, 144].reduce((a, b) => Math.abs(b - hz) < Math.abs(a - hz) ? b : a)); };
+    requestAnimationFrame(f);
+  });
+}
+async function detectar() {
+  eq.ram = navigator.deviceMemory || null; eq.nucleos = navigator.hardwareConcurrency || null;
+  eq.samsungBrowser = /SamsungBrowser/i.test(navigator.userAgent);
+  try {   // Chrome ya no pone la versión real en el texto del navegador: se pide aparte
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      const h = await navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]);
+      if (h.model) eq.modelo = h.model;
+      if (eq.esAndroid && h.platformVersion) eq.android = parseInt(h.platformVersion, 10) || null;
+    }
+  } catch (e) {}
+  if (!eq.android && eq.esAndroid) { const v = (navigator.userAgent.match(/Android (\d+)/) || [])[1]; if (v && !/Android 10; K\)/.test(navigator.userAgent)) eq.android = +v; }
+  perfil();
+  if ((eq.modelo && /^SM-/i.test(eq.modelo)) || eq.samsungBrowser) ponerMarca("samsung", true); else if (eq.esAndroid) ponerMarca("android", true);
+  try { if (navigator.getBattery) { const b = await navigator.getBattery(); eq.bat = Math.round(b.level * 100); eq.cargando = b.charging; } } catch (e) {}
+  eq.hz = await medirHz();
+  pintarEquipo(); pintarInicio();
+}
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : null; };
+const datos = () => ({ usado: num("#f-usado"), total: num("#f-total"), salud: num("#f-bateria"), sd: $("#f-sd").value });
+function datosValidos() { const d = datos(); return d.total > 0 && d.usado !== null && d.usado >= 0 && d.usado <= d.total ? d : null; }
+function recsEquipo() {
+  const d = datos(), r = [], add = (nivel, t, txt, compra) => r.push({ nivel, t, txt, compra }), sam = marca === "samsung";
+  const v = datosValidos();
+  if (v) {
+    const libre = v.total - v.usado, pct = libre / v.total * 100;
+    if (pct < 10) add("alta", `Solo ${libre.toFixed(1)} GB libres (${pct.toFixed(0)} %)`, "Con menos de 10 % libre se pone lento y las apps se cierran. Empieza hoy por Analizar y los consejos de Espacio.", d.sd === "si" ? "Una microSD de marca, A1 o A2, de 128 o 256 GB, para fotos y videos." : d.sd === "no" ? "Una memoria USB tipo C (USB 3.x) de 128 o 256 GB, de marca reconocida, para pasar videos y fotos sin PC." : "Antes de comprar, pasa fotos y videos a la PC o a Google Fotos (pestaña Mover).");
+    else if (pct < 20) add("media", `${libre.toFixed(1)} GB libres (${pct.toFixed(0)} %)`, "Está justo: conviene tener al menos 15 a 20 % libre.", d.sd === "si" ? "Una microSD A1 o A2 de 128 GB te daría aire." : d.sd === "no" ? "Una memoria USB tipo C de 128 GB te daría aire." : "");
+    else add("ok", `${libre.toFixed(1)} GB libres (${pct.toFixed(0)} %)`, "Buen espacio libre.");
+  }
+  if (d.salud > 0 && d.salud <= 100) {
+    if (d.salud < 80) add("media", `Batería al ${d.salud} % de su capacidad`, "Ya dura bastante menos. Cámbiala en un servicio técnico autorizado de tu marca: una batería mala puede hincharse.", "Batería original para tu modelo" + (eq.modelo ? ` (${eq.modelo})` : "") + ".");
+    else add("ok", `Batería sana (${d.salud} %)`, "No hace falta cambiarla.");
+  }
+  if (eq.ram) add(eq.ram <= 3 ? "media" : "ok", eq.ram >= 8 ? "RAM de 8 GB o más" : `RAM de unos ${eq.ram} GB`, eq.ram <= 3 ? "Es poca para muchas apps abiertas y en un celular no se amplía. Usa versiones Lite, cierra apps pesadas y quita widgets." : "Suficiente para el uso diario.");
+  if (eq.android) {
+    if (eq.android < 12) add("media", `Android ${eq.android}`, "Versión antigua: puede que ya no reciba parches de seguridad. Instala solo apps de Play Store" + (sam ? " o Galaxy Store" : "") + ".");
+    else if (eq.android < 17) add("baja", `Android ${eq.android}`, "La más reciente es Android 17" + (sam ? " (One UI 9 en Samsung)" : "") + ". Revisa si ya te llegó: " + (sam ? "Configuración → Actualización de software." : "Configuración → Sistema → Actualización de software."));
+    else add("ok", `Android ${eq.android}`, "Tienes la versión más reciente.");
+  }
+  if (eq.hz) add(eq.hz >= 90 ? "ok" : "baja", `Pantalla a ${eq.hz} Hz ahora`, eq.hz >= 90 ? "Va fluida." : "Si tu celular admite 90 o 120 Hz, actívalo (Consejos → Pantalla más fluida). Si solo tiene 60 Hz, es normal.");
+  add("baja", "Batería externa (power bank)", "Útil si sales todo el día.", "10 000 mAh con USB-C Power Delivery de 20 W o más, de marca reconocida, y un buen cable USB-C.");
+  return r;
+}
+function pintarEquipo() {
+  const sam = marca === "samsung";
+  const nombre = eq.nombre || (eq.modelo ? (/^SM-/i.test(eq.modelo) ? "Galaxy " + eq.modelo : eq.modelo) : (eq.esAndroid ? "No lo muestra" : "No es Android"));
+  const ficha = eq.codigo && FICHA[eq.codigo];
+  $("#e-perfil").hidden = !ficha; if (ficha) $("#e-perfil").innerHTML = `<b>${esc(nombre)}:</b> ${esc(ficha)}.`;
+  pintarPermisos();
+  const k = [["Modelo", nombre], ["Android", eq.android || "—"], ["RAM aprox.", eq.ram ? (eq.ram >= 8 ? "8 GB o más" : eq.ram + " GB") : "—"], ["Pantalla", eq.hz ? eq.hz + " Hz" : "—"], ["Batería ahora", eq.bat != null ? eq.bat + " %" + (eq.cargando ? " cargando" : "") : "—"], ["Núcleos", eq.nucleos || "—"]];
+  $("#e-kpis").innerHTML = k.map(([a, b]) => `<div class="kpi"><div class="sub">${a}</div><div class="num" style="font-size:19px">${esc(b)}</div></div>`).join("");
+  $("#e-nota").textContent = eq.esAndroid ? "Leído por el navegador; la RAM y los Hz son aproximados." : "Abre esta app en el celular para ver sus datos reales.";
+  $("#e-ruta").innerHTML = sam ? "Espacio: Configuración → <b>Mantenimiento del dispositivo → Almacenamiento</b>. Batería: Configuración → <b>Batería → Información de la batería</b> (algunos modelos) o app <b>Samsung Members → Diagnóstico → Estado de la batería</b>."
+    : "Espacio: Configuración → <b>Almacenamiento</b>. Batería: Configuración → <b>Batería → Salud de la batería</b> (solo algunos modelos).";
+  const d = datos();
+  $("#e-error").textContent = d.usado !== null && d.total > 0 && d.usado > d.total ? "El espacio usado no puede ser mayor que el total: revisa los números." : "";
+  const cols = { alta: ["var(--rojo)", "Importante"], media: ["var(--ambar)", "Conviene"], baja: ["var(--azul2)", "Opcional"], ok: ["var(--verde)", "Bien"] };
+  $("#e-recs").innerHTML = recsEquipo().map(x => `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><span class="tag" style="background:${cols[x.nivel][0]}">${cols[x.nivel][1]}</span><h3>${esc(x.t)}</h3></div>
+    <p class="nota" style="margin-top:8px">${esc(x.txt)}</p>${x.compra ? `<p class="nota"><b>Qué comprar o hacer:</b> ${esc(x.compra)}</p>` : ""}</div>`).join("");
+}
+["#f-usado", "#f-total", "#f-bateria", "#f-sd"].forEach(id => $(id).addEventListener("input", () => { guardar("datos", datos()); pintarEquipo(); pintarInicio(); if (id === "#f-sd") pintarMover(); }));
+{ const d = leer("datos", {}); if (d.usado != null) $("#f-usado").value = d.usado; if (d.total) $("#f-total").value = d.total; if (d.salud) $("#f-bateria").value = d.salud; if (d.sd) $("#f-sd").value = d.sd; }
+
+/* ───── permisos ───── */
+const instalada = () => { try { return matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; } };
+async function registroSW() { try { return navigator.serviceWorker ? (await navigator.serviceWorker.getRegistration()) || null : null; } catch (e) { return null; } }
+async function estadoPermisos() {
+  const st = { persist: null, sync: null, notif: null };
+  try { if (navigator.storage && navigator.storage.persisted) st.persist = await navigator.storage.persisted(); } catch (e) {}
+  try { st.notif = "Notification" in window ? Notification.permission : null; } catch (e) {}
+  const r = await registroSW();
+  try { if (r && r.periodicSync) st.sync = (await r.periodicSync.getTags()).includes("recordatorio"); } catch (e) {}
+  st.puedeSync = !!(r && r.periodicSync) && instalada(); return st;
+}
+let pintandoPermisos = false;
+async function pintarPermisos() {
+  if (pintandoPermisos) return; pintandoPermisos = true;
+  try {
+    const st = await estadoPermisos(), filas = [];
+    filas.push(["Carpetas para revisar", fuentes.length ? `${fuentes.length} guardada${fuentes.length > 1 ? "s" : ""}: ${fuentes.map(f => f.handle.name).join(", ")}` : "Ninguna todavía", fuentes.length ? "var(--verde)" : "var(--ambar)", `<button data-p="carpetas">${fuentes.length ? "Cambiar" : "Elegir"}</button>`]);
+    filas.push(["Memoria permanente", st.persist ? "Activa: el celular no borrará tus carpetas ni tu historial" : st.persist === false ? "Para que el celular no borre tus carpetas ni tu historial" : "No disponible en este navegador", st.persist ? "var(--verde)" : "var(--ambar)", st.persist === false ? `<button data-p="memoria">Activar</button>` : ""]);
+    const rec = st.sync ? ["Activo: te avisa si pasa un mes sin revisar", "var(--verde)", `<button data-p="quitar">Quitar</button>`]
+      : st.puedeSync ? ["Una notificación si pasa un mes sin revisar", "var(--ambar)", `<button data-p="recordatorio">Activar</button>`]
+      : [instalada() ? "Tu navegador no lo permite; te lo recordamos al abrir la app" : "Disponible cuando instales la app con Chrome", "var(--line)", ""];
+    filas.push(["Recordatorio mensual", ...rec]);
+    $("#e-permisos").innerHTML = filas.map(([t, d, c, b]) => `<div class="permiso"><span class="punto" style="--c:${c}"></span><div><b>${t}</b><div class="sub">${esc(d)}</div></div>${b}</div>`).join("");
+    $$("#e-permisos [data-p]").forEach(b => b.onclick = () => accionPermiso(b.dataset.p, b));
+  } finally { pintandoPermisos = false; }
+}
+async function accionPermiso(p, b) {
+  if (p === "carpetas") return ir("analizar");
+  b.disabled = true;
+  try {
+    if (p === "memoria") await navigator.storage.persist();
+    if (p === "recordatorio") {
+      const permiso = await Notification.requestPermission();
+      if (permiso === "granted") { const r = await registroSW(); await r.periodicSync.register("recordatorio", { minInterval: 7 * DIA }); }
+    }
+    if (p === "quitar") { const r = await registroSW(); await r.periodicSync.unregister("recordatorio"); }
+  } catch (e) {}
+  pintarPermisos();
+}
+
+/* ───── carpetas guardadas (IndexedDB) ───── */
+const db = { abrir() { return new Promise((ok, mal) => { const r = indexedDB.open("optcel", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }); },
+  async get(k) { try { const d = await this.abrir(); return await new Promise(ok => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(undefined); }); } catch (e) { return undefined; } },
+  async set(k, v) { try { const d = await this.abrir(); await new Promise(ok => { const t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = t.onerror = () => ok(); }); } catch (e) {} } };
+
+/* ───── analizar ───── */
+const EXT = { foto: /\.(jpe?g|png|webp|heic|heif|gif|bmp|dng)$/i, video: /\.(mp4|mkv|3gp|mov|webm|avi)$/i, audio: /\.(opus|mp3|m4a|aac|ogg|wav|amr)$/i, doc: /\.(pdf|docx?|xlsx?|pptx?|txt|zip|rar)$/i, apk: /\.(apk|xapk|apks|apkm)$/i };
+const tipoDe = n => { for (const k in EXT) if (EXT[k].test(n)) return k; return "otro"; };
+function fechaNombre(n) {
+  const m = n.match(/(?:^|\D)(20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?!\d)/);
+  if (!m) return null;
+  const t = new Date(+m[1], +m[2] - 1, +m[3]).getTime();
+  return +m[1] >= 2005 && t <= hoy() ? t : null;
+}
+async function fechaExif(file) {
+  try {
+    const v = new DataView(await file.slice(0, 65536).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o < v.byteLength - 10) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949, g16 = p => v.getUint16(p, le), g32 = p => v.getUint32(p, le);
+        const ifd = (off, tags) => { const n = g16(t + off), r = {}; for (let i = 0; i < n; i++) { const e = t + off + 2 + i * 12, tag = g16(e); if (tags.includes(tag)) r[tag] = g32(e + 8); } return r; };
+        const i0 = ifd(g32(t + 4), [0x0132, 0x8769]);
+        const off = (i0[0x8769] ? ifd(i0[0x8769], [0x9003])[0x9003] : null) || i0[0x0132]; if (!off) return null;
+        let s = ""; for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(t + off + i));
+        const m = s.match(/(\d{4}):(\d\d):(\d\d)/); if (!m || +m[1] < 2000) return null;
+        const f = new Date(+m[1], +m[2] - 1, +m[3]).getTime(); return f <= hoy() ? f : null;
+      }
+      if ((mk & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+}
+async function huella(f) {   // muestra rápida: inicio, medio y final (solo para encontrar candidatos)
+  const a = 65536, partes = f.size <= 3 * a ? [f] : [f.slice(0, a), f.slice((f.size >> 1) - (a >> 1), (f.size >> 1) + (a >> 1)), f.slice(f.size - a)];
+  const buf = await new Blob(partes).arrayBuffer();
+  if (window.crypto && crypto.subtle) return [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(x => x.toString(16).padStart(2, "0")).join("");
+  let h = 2166136261; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i++) { h ^= u[i]; h = Math.imul(h, 16777619); } return String(h >>> 0);
+}
+function bytesIguales(x, y) {
+  if (x.byteLength !== y.byteLength) return false;
+  const n4 = x.byteLength >> 2, u = new Uint32Array(x, 0, n4), w = new Uint32Array(y, 0, n4);
+  for (let i = 0; i < n4; i++) if (u[i] !== w[i]) return false;
+  const r1 = new Uint8Array(x, n4 * 4), r2 = new Uint8Array(y, n4 * 4);
+  for (let i = 0; i < r1.length; i++) if (r1[i] !== r2[i]) return false;
+  return true;
+}
+async function igualesA(base, otros, avance) {   // compara todo el archivo, por partes, leyendo la base una sola vez
+  const C = 4 * MB; let vivos = otros.slice();
+  for (let p = 0; p < base.file.size && vivos.length; p += C) {
+    const b = await base.file.slice(p, p + C).arrayBuffer();
+    const r = await Promise.all(vivos.map(async o => bytesIguales(b, await o.file.slice(p, p + C).arrayBuffer())));
+    vivos = vivos.filter((_, i) => r[i]); avance(b.byteLength * (1 + vivos.length));
+  }
+  return vivos;
+}
+
+let fuentes = [], sueltos = new Map(), resultado = null, ejemplo = true, urls = [], excluidos = new Set(), ctx = null;
+const puedeCarpeta = typeof window.showDirectoryPicker === "function";
+function pintarFuentes() {
+  $("#a-fuentes").innerHTML = fuentes.map((f, i) => `<div class="fuente"><b>${esc(f.handle.name)}</b><button data-q="${i}" aria-label="Quitar ${esc(f.handle.name)}">Quitar</button></div>`).join("")
+    + (sueltos.size ? `<div class="fuente"><b>${sueltos.size} archivos sueltos</b><button data-q="s">Quitar</button></div>` : "");
+  $$("#a-fuentes [data-q]").forEach(b => b.onclick = () => { if (b.dataset.q === "s") sueltos.clear(); else fuentes.splice(+b.dataset.q, 1); guardarFuentes(); pintarFuentes(); });
+  $("#btn-archivos").hidden = fuentes.length > 0;
+  $("#btn-analizar").disabled = !(fuentes.length || sueltos.size) || !!ctx;
+  if (!puedeCarpeta) $("#btn-carpeta").hidden = true;
+}
+async function permiso(h, mode) {   // algunos navegadores no traen estas funciones: entonces el permiso ya viene con la carpeta
+  if (typeof h.queryPermission !== "function") return "granted";
+  let p = await h.queryPermission({ mode }); if (p !== "granted" && typeof h.requestPermission === "function") p = await h.requestPermission({ mode }); return p;
+}
+const guardarFuentes = () => { db.set("fuentes", fuentes.map(f => f.handle)); try { if (fuentes.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().then(() => pintarPermisos(), () => {}); } catch (e) {} };
+$("#btn-carpeta").onclick = async () => {
+  try {
+    const h = await window.showDirectoryPicker({ id: "optcel", mode: "read" });
+    for (const f of fuentes) if (await f.handle.isSameEntry(h) || await f.handle.resolve(h)) { $("#a-estado").textContent = "Esa carpeta ya está incluida (o está dentro de otra que ya elegiste)."; return; }
+    const quedan = []; for (const f of fuentes) if (!(await h.resolve(f.handle))) quedan.push(f);
+    fuentes = [...quedan, { handle: h }]; sueltos.clear();   // carpetas y archivos sueltos no se mezclan: así nunca se confunde un archivo con su "copia"
+    guardarFuentes(); $("#a-estado").textContent = ""; pintarFuentes();
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    $("#a-estado").innerHTML = e.name === "SecurityError" ? "En esta vista previa no se pueden abrir carpetas. Instala la app (Inicio → Tenerla como app) o usa «Elegir fotos y videos»." : "No se pudo abrir esa carpeta. Elige una carpeta de adentro (por ejemplo DCIM), no la raíz ni Download.";
+  }
+};
+$("#btn-archivos").onclick = () => $("#in-archivos").click();
+$("#in-archivos").onchange = e => { for (const f of e.target.files) sueltos.set(f.name + "|" + f.size + "|" + f.lastModified, f); e.target.value = ""; pintarFuentes(); };
+$("#btn-detener").onclick = () => { if (ctx) ctx.parar = true; };
+
+async function listar(raices, c) {   // recorre carpetas de 4 en 4
+  const cola = raices.map((h, i) => ({ h, ruta: h.name + "/", raiz: i })), out = []; let activos = 0;
+  await new Promise(res => {
+    const sig = () => {
+      if (c.parar || (!cola.length && !activos)) { if (!activos) res(); return; }
+      while (activos < 4 && cola.length) {
+        const d = cola.shift(); activos++;
+        (async () => { for await (const [n, h] of d.h.entries()) { if (c.parar) break; if (n.startsWith(".")) continue;   // ocultos: miniaturas, papeleras, estados
+            if (h.kind === "directory") cola.push({ h, ruta: d.ruta + n + "/", raiz: d.raiz }); else out.push({ h, nombre: n, ruta: d.ruta + n, dir: d.h, key: d.raiz + ":" + d.ruta + n }); } })()
+          .catch(() => { c.errores++; }).finally(() => { activos--; c.estado(`Buscando archivos… ${out.length}`); sig(); });
+      }
+    };
+    sig();
+  });
+  return out;
+}
+const pausa = () => new Promise(r => setTimeout(r, 0));
+$("#btn-analizar").onclick = async () => {
+  if (ctx) return;
+  const c = ctx = { parar: false, errores: 0, t0: performance.now() };
+  const barra = $("#a-barra"), btn = $("#btn-analizar");
+  let ultimoPintado = 0;
+  c.estado = (t, pct) => { const ahora = performance.now(); if (ahora - ultimoPintado < 120) return; ultimoPintado = ahora;
+    $("#a-estado").innerHTML = `<span class="cargando"><span class="spin"></span>${esc(t)}</span>`; if (pct != null) barra.firstChild.style.width = pct + "%"; };
+  btn.disabled = true; $("#btn-detener").hidden = false; barra.hidden = false; barra.firstChild.style.width = "0";
+  try {
+    let items = [];
+    if (fuentes.length) {
+      for (const f of fuentes) { if (await permiso(f.handle, "read") !== "granted") throw new Error(`Sin permiso para leer «${f.handle.name}». Quítala y vuelve a agregarla.`); }
+      c.estado("Buscando archivos…", 2);
+      const lista = await listar(fuentes.map(f => f.handle), c); let leidos = 0;
+      await pool(lista, 12, async it => { try { it.file = await it.h.getFile(); items.push(it); } catch (e) { c.errores++; } if (++leidos % 25 === 0) c.estado(`Leyendo… ${leidos} de ${lista.length}`, 5 + 35 * leidos / lista.length); }, () => c.parar);
+    } else items = [...sueltos.values()].map((file, i) => ({ file, nombre: file.name, ruta: file.name, key: "s:" + i + ":" + file.name }));
+    if (c.parar) throw new Error("detenido");
+    const exifPend = [];
+    for (const it of items) {
+      it.tam = it.file.size; it.tipo = tipoDe(it.nombre);
+      it.wa = /whatsapp/i.test(it.ruta) || /-WA\d{4}/i.test(it.nombre);
+      it.sticker = /\.webp$/i.test(it.nombre) && (/^STK-/i.test(it.nombre) || /sticker/i.test(it.ruta));
+      it.captura = /screenshot|captura|screen_?shot/i.test(it.ruta);
+      const fn = fechaNombre(it.nombre);
+      it.fecha = fn || it.file.lastModified;
+      if (!fn && /\.jpe?g$/i.test(it.nombre) && hoy() - it.file.lastModified < 730 * DIA) exifPend.push(it);   // solo si podría ser más vieja de lo que parece
+    }
+    let ex = 0;
+    await pool(exifPend, 6, async it => { const f = await fechaExif(it.file); if (f && f < it.fecha) it.fecha = f; if (++ex % 25 === 0) c.estado(`Revisando fechas… ${ex} de ${exifPend.length}`, 40 + 10 * ex / exifPend.length); }, () => c.parar);
+    items.forEach(it => it.dias = (hoy() - it.fecha) / DIA);
+    if (c.parar) throw new Error("detenido");
+    // copias exactas: mismo tamaño → misma muestra → iguales byte por byte
+    const porTam = new Map();
+    for (const it of items) if (it.tam >= 1024) { if (!porTam.has(it.tam)) porTam.set(it.tam, []); porTam.get(it.tam).push(it); }
+    const cand = [...porTam.values()].filter(g => g.length > 1).flat(); let hh = 0;
+    await pool(cand, 4, async it => { try { it.hash = await huella(it.file); } catch (e) { it.hash = "x" + hh + Math.random(); c.errores++; } if (++hh % 20 === 0) c.estado(`Buscando copias… ${hh} de ${cand.length}`, 50 + 20 * hh / cand.length); }, () => c.parar);
+    if (c.parar) throw new Error("detenido");
+    const porH = new Map(); for (const it of cand) { const k = it.tam + "|" + it.hash; if (!porH.has(k)) porH.set(k, []); porH.get(k).push(it); }
+    const clusters = [...porH.values()].filter(g => g.length > 1), totalComp = clusters.reduce((s, g) => s + g[0].tam * g.length, 0) || 1;
+    let comp = 0; const grupos = [];
+    await pool(clusters, 2, async g => {
+      let resto = g.slice();
+      while (resto.length > 1 && !c.parar) {
+        const base = resto.shift();
+        let iguales = [];
+        try { iguales = await igualesA(base, resto, n => { comp += n; c.estado(`Comparando byte por byte… ${Math.min(99, Math.round(comp / totalComp * 100))} %`, 70 + 28 * Math.min(1, comp / totalComp)); }); } catch (e) { c.errores++; }
+        if (iguales.length) grupos.push([base, ...iguales].sort(cmp));
+        resto = resto.filter(x => !iguales.includes(x));
+      }
+      await pausa();
+    }, () => c.parar);
+    if (c.parar) throw new Error("detenido");
+    resultado = armar(items, grupos, fuentes.length > 0); ejemplo = false; excluidos = new Set();
+    const seg = ((performance.now() - c.t0) / 1000).toFixed(1);
+    barra.firstChild.style.width = "100%";
+    $("#a-estado").textContent = `Listo: ${items.length} archivos en ${seg} s${c.errores ? ` (${c.errores} no se pudieron leer y se dejaron sin tocar)` : ""}.`;
+    guardarUltimo(); pintarResultado(); pintarInicio();
+  } catch (e) {
+    $("#a-estado").textContent = e.message === "detenido" ? "Análisis detenido. No se cambió nada." : (e.message || "No se pudo terminar el análisis.");
+  }
+  barra.hidden = true; $("#btn-detener").hidden = true; ctx = null; pintarFuentes();
+};
+function prioridad(it) { return [/(^|\/)camera\//i.test(it.ruta) ? 0 : 1, it.wa ? 1 : 0, it.file.lastModified, it.ruta.length, it.ruta]; }   // la que se queda: cámara, no WhatsApp, más antigua
+const cmp = (a, b) => { const x = prioridad(a), y = prioridad(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
+function armar(items, grupos, modoCarpeta) {
+  const copias = new Set(grupos.flatMap(g => g.slice(1))), libre = i => !copias.has(i);
+  const cats = [
+    { id: "dup", t: "Copias exactas", d: "Iguales byte por byte. Se queda 1 de cada una (la de la cámara o la más antigua).", seguro: true, items: [...copias] },
+    { id: "sticker", t: "Stickers de más de 2 años", d: "Guardados por WhatsApp. Los favoritos se vuelven a bajar si los usas.", seguro: true, items: items.filter(i => i.sticker && i.dias > 730 && libre(i)) },
+    { id: "apk", t: "Instaladores de apps (.apk)", d: "La app ya está instalada o no la usas: el instalador sobra.", seguro: true, items: items.filter(i => i.tipo === "apk" && libre(i)) },
+    { id: "video", t: "Videos grandes o viejos", d: "Más de 100 MB, o más de 1 año y más de 20 MB. Respáldalos y bórralos desde Google Fotos o la Galería.", items: items.filter(i => i.tipo === "video" && (i.tam >= 100 * MB || (i.dias > 365 && i.tam >= 20 * MB)) && libre(i)) },
+    { id: "vieja", t: "Fotos de más de 2 años", d: "Si ya están en Google Fotos o en tu PC, puedes quitarlas del celular.", items: items.filter(i => i.tipo === "foto" && !i.sticker && !i.captura && i.dias > 730 && libre(i)) },
+    { id: "captura", t: "Capturas de más de 6 meses", d: "Revisa: a veces son comprobantes.", items: items.filter(i => i.captura && i.dias > 182 && libre(i)) },
+    { id: "audio", t: "Audios de WhatsApp de más de 1 año", d: "Notas de voz viejas. Revisa antes: pueden tener recuerdos.", items: items.filter(i => i.tipo === "audio" && i.wa && i.dias > 365 && libre(i)) },
+  ];
+  const porTipo = {}; items.forEach(i => porTipo[i.tipo] = (porTipo[i.tipo] || 0) + i.tam);
+  return { cats, grupos, n: items.length, total: items.reduce((s, i) => s + i.tam, 0), porTipo, modoCarpeta, wa: items.filter(i => i.wa).reduce((s, i) => s + i.tam, 0) };
+}
+const suma = arr => arr.reduce((s, i) => s + i.tam, 0);
+const elegidos = c => c.items.filter(i => !excluidos.has(i.key));
+const seguras = () => resultado.cats.filter(c => c.seguro);
+function guardarUltimo() { const u = { t: hoy(), seguro: seguras().reduce((s, c) => s + suma(c.items), 0), revisar: resultado.cats.filter(c => !c.seguro).reduce((s, c) => s + suma(c.items), 0), n: resultado.n }; guardar("ultimo", u); db.set("ultimo", u); }
+const NOMTIPO = { foto: "Fotos", video: "Videos", audio: "Audios", doc: "Documentos", apk: "Instaladores", otro: "Otros" };
+function pintarResultado() {
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  const r = resultado, seguro = seguras().reduce((s, c) => s + suma(c.items), 0), revisar = r.cats.filter(c => !c.seguro).reduce((s, c) => s + suma(c.items), 0);
+  const max = Math.max(1, ...r.cats.map(c => suma(c.items))), puedeBorrar = r.modoCarpeta && !ejemplo;
+  let h = ejemplo ? `<div class="aviso info">Ejemplo de cómo se ve un análisis (no son tus archivos). Agrega una carpeta arriba y pulsa «Analizar».</div>` : "";
+  h += `<div class="card"><div class="kpis">
+    <div class="kpi"><div class="sub">Revisado</div><div class="num">${tam(r.total)}</div><div class="sub">${r.n} archivos</div></div>
+    <div class="kpi"><div class="sub">Sin riesgo</div><div class="num" style="color:var(--verde)">${tam(seguro)}</div><div class="sub">copias, stickers, .apk</div></div>
+    <div class="kpi"><div class="sub">Para revisar</div><div class="num" style="color:var(--ambar)">${tam(revisar)}</div><div class="sub">tú decides</div></div>
+    <div class="kpi"><div class="sub">De WhatsApp</div><div class="num">${tam(r.wa)}</div><div class="sub">del total</div></div></div>
+    ${puedeBorrar && seguro > 0 ? `<div class="acciones"><button class="ok" id="btn-todo" style="width:100%"></button></div>` : ""}
+    ${!puedeBorrar && !ejemplo && seguro > 0 ? `<p class="nota">Para borrar desde aquí, analiza con «Agregar carpeta» en la app instalada. Si no, usa ${marca === "samsung" ? "Mis archivos → Analizar almacenamiento → Archivos duplicados" : "Files de Google → Limpiar → Duplicados"}.</p>` : ""}
+    <div style="margin-top:14px">${r.cats.filter(c => c.items.length).map(c => `<div class="barra"><span>${esc(c.t)}</span><span class="p"><i style="width:${suma(c.items) / max * 100}%;background:${COL[c.id]}"></i></span><b>${tam(suma(c.items))}</b></div>`).join("")}</div>
+    <p class="nota">Por tipo: ${Object.entries(r.porTipo).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${NOMTIPO[k]} ${tam(v)}`).join(" · ") || "—"}</p></div>`;
+  for (const c of r.cats) {
+    if (!c.items.length) continue;
+    const marcar = puedeBorrar && c.seguro;
+    const lista = c.id === "dup" ? r.grupos.slice(0, 80).map(g => `<div class="grupo">${g.map((it, k) => fila(it, k === 0 ? "Se queda" : "Copia", marcar && k > 0)).join("")}</div>`).join("")
+      : c.items.slice().sort((a, b) => b.tam - a.tam).slice(0, 150).map(it => fila(it, "", marcar)).join("");
+    const pie = c.seguro ? (marcar ? `<button class="peligro" data-borrar="${c.id}"></button><p class="nota" style="width:100%">Desmarca lo que quieras conservar.</p>` :
+      `<p class="nota">${ejemplo ? "En tu análisis aquí aparece el botón para borrar." : "Borrar desde aquí solo es posible con «Agregar carpeta»."}</p>`) :
+      `<p class="nota">Bórralos desde ${marca === "samsung" ? "Galería o Mis archivos" : "Google Fotos o Files de Google"} (tienen papelera). Antes respáldalos (pestaña Mover).</p>`;
+    const mas = c.id === "dup" ? Math.max(0, r.grupos.length - 80) : Math.max(0, c.items.length - 150);
+    h += `<details class="cat" data-c="${c.id}"><summary><span class="ico" style="background:${COL[c.id]}">${c.items.length > 999 ? "999+" : c.items.length}</span>
+      <div style="flex:1"><h3>${esc(c.t)}</h3><div class="sub">${esc(c.d)}</div></div><b style="white-space:nowrap">${tam(suma(c.items))}</b></summary>
+      <div class="cuerpo">${c.seguro ? '<span class="tag" style="background:var(--verde)">Sin riesgo</span>' : '<span class="tag" style="background:var(--ambar)">Revisar</span>'}
+      <div class="lista">${lista}</div>${mas ? `<p class="nota">Y ${mas} ${c.id === "dup" ? "grupos" : "archivos"} más${marcar ? " (también se incluyen al borrar)" : ""}.</p>` : ""}
+      <div class="acciones">${pie}</div></div></details>`;
+  }
+  if (!r.cats.some(c => c.items.length)) h += `<div class="aviso bien">Todo en orden: no se encontró nada para borrar.</div>`;
+  $("#a-resultado").innerHTML = h;
+  $$("#a-resultado details.cat").forEach(d => d.addEventListener("toggle", () => miniaturas(d), { once: true }));
+  $$("[data-borrar]").forEach(b => b.onclick = () => pedirBorrado([b.dataset.borrar]));
+  if ($("#btn-todo")) $("#btn-todo").onclick = () => pedirBorrado(seguras().map(c => c.id));
+  $$("#a-resultado input[data-x]").forEach(i => i.onchange = () => { if (i.checked) excluidos.delete(i.dataset.x); else excluidos.add(i.dataset.x); i.closest(".item").classList.toggle("fuera", !i.checked); botones(); });
+  botones();
+}
+function botones() {
+  if (!resultado) return;
+  $$("[data-borrar]").forEach(b => { const c = resultado.cats.find(x => x.id === b.dataset.borrar), e = elegidos(c); b.textContent = `Borrar ${e.length} (${tam(suma(e))})`; b.disabled = !e.length; });
+  const t = suma(seguras().flatMap(elegidos)); if ($("#btn-todo")) { $("#btn-todo").textContent = `Liberar ${tam(t)} sin riesgo`; $("#btn-todo").disabled = !t; }
+}
+function fila(it, etiqueta, conCheck) {
+  const esFoto = it.tipo === "foto" && it.file && it.tam < 15 * MB, ruta = it.ruta.replace(/[^/]*$/, "");
+  return `<div class="item ${conCheck ? "conx" : ""} ${conCheck && excluidos.has(it.key) ? "fuera" : ""}">${conCheck ? `<input type="checkbox" data-x="${esc(it.key)}" ${excluidos.has(it.key) ? "" : "checked"} aria-label="Borrar ${esc(it.nombre)}">` : ""}
+    ${esFoto ? `<img class="mini" alt="" loading="lazy" decoding="async" data-k="${esc(it.key)}">` : `<span class="mini">${{ video: "video", audio: "audio", apk: "apk", foto: "foto" }[it.tipo] || "archivo"}</span>`}
+    <div class="n">${etiqueta ? `<b>${etiqueta}:</b> ` : ""}${esc(it.nombre)}<small>${[esc(ruta), fecha(it.fecha) + " (" + hace(it.fecha) + ")"].filter(Boolean).join(" · ")}</small></div><b>${tam(it.tam)}</b></div>`;
+}
+function miniaturas(d) {
+  if (!resultado || ejemplo) return;
+  const mapa = new Map(); resultado.cats.forEach(c => c.items.forEach(i => mapa.set(i.key, i))); resultado.grupos.forEach(g => g.forEach(i => mapa.set(i.key, i)));
+  [...d.querySelectorAll("img.mini")].slice(0, 60).forEach(img => { const it = mapa.get(img.dataset.k); if (!it) return;
+    img.onerror = () => { const s = document.createElement("span"); s.className = "mini"; s.textContent = "foto"; img.replaceWith(s); };
+    const u = URL.createObjectURL(it.file); urls.push(u); img.src = u; });
+}
+
+/* ───── borrar: nota, confirmación y controles extra ───── */
+let pendiente = null;
+function pedirBorrado(ids) {
+  const cats = ids.map(id => resultado.cats.find(c => c.id === id)).filter(c => c && elegidos(c).length);
+  if (!cats.length) return;
+  pendiente = cats;
+  const total = suma(cats.flatMap(elegidos)), n = cats.reduce((s, c) => s + elegidos(c).length, 0);
+  $("#m-tit").textContent = `Borrar ${n} archivos (${tam(total)})`;
+  const filas = [["Qué borra", cats.map(c => `${c.t}: ${elegidos(c).length}`).join("\n")]];
+  if (cats.some(c => c.id === "dup")) filas.push(["Qué se queda", "1 copia de cada foto o video (la de la cámara o la más antigua). Antes de borrar se vuelve a revisar que esa copia siga ahí."]);
+  filas.push(["Cuidado", "En el celular esto no va a una papelera: se borra para siempre."], ["Antes", "Si quieres más tranquilidad, respalda primero (pestaña Mover)."]);
+  $("#m-dl").innerHTML = filas.map(([a, b]) => `<dt class="${a === "Cuidado" ? "cuidado" : ""}">${a}</dt><dd>${esc(b)}</dd>`).join("");
+  $("#m-check").checked = false; $("#m-check").disabled = false; $("#m-si").disabled = true; $("#m-si").textContent = "Borrar";
+  $("#modal").hidden = false; $("#m-no").focus();
+}
+$("#m-check").onchange = () => $("#m-si").disabled = !$("#m-check").checked;
+$("#m-no").onclick = () => { if ($("#m-si").dataset.ocupado) return; $("#modal").hidden = true; pendiente = null; };
+$("#modal").addEventListener("keydown", e => { if (e.key === "Escape") $("#m-no").click(); });
+$("#m-si").onclick = async () => {
+  const cats = pendiente; if (!cats || $("#m-si").dataset.ocupado) return;
+  $("#m-si").dataset.ocupado = "1"; $("#m-si").disabled = true; $("#m-check").disabled = true; $("#m-no").disabled = true;
+  let ok = 0, saltados = 0, libre = 0;
+  try {
+    for (const f of fuentes) {   // permiso para editar: solo ahora y solo en tus carpetas
+      if (await permiso(f.handle, "readwrite") !== "granted") throw new Error("No diste permiso para editar, así que no se borró nada.");
+    }
+    const grupoDe = new Map(); resultado.grupos.forEach(g => g.slice(1).forEach(i => grupoDe.set(i, g)));
+    const lista = cats.flatMap(elegidos); let k = 0;
+    await pool(lista, 3, async it => {
+      try {
+        if (!it.dir || !it.h) { saltados++; return; }
+        const actual = await it.h.getFile();   // que no haya cambiado desde el análisis
+        if (actual.size !== it.tam || actual.lastModified !== it.file.lastModified) { saltados++; return; }
+        const g = grupoDe.get(it);
+        if (g) { const q = g[0]; if (!q.h || await q.h.isSameEntry(it.h)) { saltados++; return; }   // la que se queda sigue ahí y es otra
+          const qf = await q.h.getFile(); if (qf.size !== it.tam) { saltados++; return; } }
+        await it.dir.removeEntry(it.nombre); ok++; libre += it.tam; it.borrado = true;
+      } catch (e) { saltados++; }
+      $("#m-si").textContent = `Borrando… ${++k} de ${lista.length}`;
+    });
+    resultado.cats.forEach(c => c.items = c.items.filter(i => !i.borrado));
+    resultado.grupos = resultado.grupos.map(g => g.filter(i => !i.borrado)).filter(g => g.length > 1);
+    resultado.n -= ok; resultado.total -= libre;
+    guardar("liberado", leer("liberado", 0) + libre); guardarUltimo();
+    $("#a-estado").textContent = `Listo: ${ok} archivos borrados, ${tam(libre)} liberados${saltados ? `. ${saltados} se dejaron sin tocar por seguridad` : ""}.`;
+  } catch (e) { $("#a-estado").textContent = e.message || "No se pudo borrar."; }
+  delete $("#m-si").dataset.ocupado; $("#m-no").disabled = false;
+  $("#modal").hidden = true; pendiente = null;
+  pintarResultado(); pintarInicio();
+};
+
+/* ───── inicio ───── */
+function pintarInicio() {
+  const v = datosValidos(), u = leer("ultimo", null), seguro = u ? u.seguro : 0, revisar = u ? u.revisar : 0;
+  const med = $("#i-medidor");
+  if (v) {
+    const tot = v.total * 1e9, usado = v.usado * 1e9, libre = tot - usado, pct = libre / tot * 100;
+    $("#i-libre").textContent = (libre / 1e9).toFixed(1) + " GB libres";
+    $("#i-libre").style.color = pct < 10 ? "var(--rojo)" : pct < 20 ? "var(--ambar)" : "var(--verde)";
+    $("#i-libre-sub").textContent = `${pct.toFixed(0)} % libre de ${v.total} GB` + (seguro ? ` · ${tam(seguro)} se liberan sin riesgo` : "");
+    const s = Math.min(seguro, usado), rv = Math.min(revisar, usado - s);
+    med.innerHTML = `<i style="width:${(usado - s - rv) / tot * 100}%;background:var(--azul2)"></i><i style="width:${rv / tot * 100}%;background:var(--ambar)"></i><i style="width:${s / tot * 100}%;background:var(--verde)"></i>`;
+    $("#i-ir-equipo").textContent = "Cambiar datos";
+  } else { $("#i-libre").textContent = "—"; $("#i-libre").style.color = ""; $("#i-libre-sub").textContent = "Pon tu espacio en «Mi celular» para verlo"; med.innerHTML = ""; $("#i-ir-equipo").textContent = "Poner mis datos"; }
+  const chips = [eq.modelo && ["Modelo", eq.nombre || (/^SM-/i.test(eq.modelo) ? "Galaxy " + eq.modelo : eq.modelo)], eq.android && ["Android", eq.android], eq.ram && ["RAM", eq.ram >= 8 ? "8 GB+" : eq.ram + " GB"], eq.hz && ["Pantalla", eq.hz + " Hz"], eq.bat != null && ["Batería", eq.bat + " %"], leer("liberado", 0) > 0 && ["Liberado aquí", tam(leer("liberado", 0))], u && ["Último análisis", hace(u.t)]].filter(Boolean);
+  $("#i-chips").innerHTML = chips.map(([a, b]) => `<span class="chip">${a}: <b>${esc(b)}</b></span>`).join("");
+  const n = CONSEJOS.filter(c => hechos[c.id]).length;
+  $("#i-prog").style.width = (n / CONSEJOS.length * 100) + "%";
+  $("#i-prog-txt").textContent = `${n} de ${CONSEJOS.length} consejos hechos`;
+  const pasos = [];
+  const hayLista = resultado && !ejemplo;
+  if (hayLista && seguro > 0 && resultado.modoCarpeta) pasos.push(["#107C10", `Libera ${tam(seguro)} sin riesgo`, "Copias exactas, stickers viejos e instaladores.", "analizar"]);
+  else if (fuentes.length) pasos.push(["#6B2FBA", "Analizar ahora", u ? `Último análisis ${hace(u.t)}. Tus carpetas ya están guardadas.` : "Tus carpetas ya están guardadas.", "analizar-ya"]);
+  else pasos.push(["#6B2FBA", "Analiza tus fotos y videos", "Encuentra copias exactas, stickers viejos y videos pesados.", "analizar"]);
+  CONSEJOS.filter(c => !hechos[c.id]).slice(0, 3).forEach(c => pasos.push([GRUPOS[c.g][1], c.t, c.para, "consejos"]));
+  $("#i-pasos").innerHTML = pasos.map(([col, t, s, dest]) => `<div class="consejo" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center">
+    <span class="ico" style="background:${col};width:28px;height:28px"></span><div><b>${esc(t)}</b><div class="sub">${esc(s)}</div></div><button data-ir="${dest}" style="min-height:40px">Ir</button></div>`).join("");
+  $$("#i-pasos [data-ir]").forEach(b => b.onclick = () => { if (b.dataset.ir === "analizar-ya") { ir("analizar"); if (!ctx && fuentes.length) $("#btn-analizar").click(); } else ir(b.dataset.ir); });
+}
+
+/* ───── ejemplo inicial (marcado como ejemplo, no se guarda) ───── */
+function ejemploInicial() {
+  const t0 = hoy(); let k = 0;
+  const mk = (nombre, ruta, mb, dias, extra = {}) => ({ nombre, ruta: ruta + nombre, key: "e" + k++, tam: mb * MB, fecha: t0 - dias * DIA, dias, tipo: tipoDe(nombre), ...extra });
+  const a = mk("IMG-20240312-WA0007.jpg", "WhatsApp Images/", 2.1, 640, { wa: true }), a2 = mk("IMG_20240312_101522.jpg", "DCIM/Camera/", 2.1, 640);
+  const v = mk("VID-20250105-WA0002.mp4", "WhatsApp Video/", 48, 340, { wa: true }), v2 = mk("VID_20250105_183012.mp4", "DCIM/Camera/", 48, 340);
+  const st = Array.from({ length: 6 }, (_, i) => mk(`STK-2022061${i}-WA000${i}.webp`, "WhatsApp Stickers/", 0.03, 900 + i * 10, { sticker: true }));
+  resultado = { grupos: [[a2, a], [v2, v]], n: 1834, total: 4.6 * GB, porTipo: { foto: 2.1 * GB, video: 2.3 * GB, audio: 0.1 * GB, apk: 0.1 * GB }, modoCarpeta: false, wa: 1.2 * GB, cats: [
+    { id: "dup", t: "Copias exactas", d: "Iguales byte por byte. Se queda 1 de cada una.", seguro: true, items: [a, v] },
+    { id: "sticker", t: "Stickers de más de 2 años", d: "Guardados por WhatsApp.", seguro: true, items: st },
+    { id: "apk", t: "Instaladores de apps (.apk)", d: "El instalador sobra.", seguro: true, items: [mk("tiktok-lite.apk", "Download/", 62, 120)] },
+    { id: "video", t: "Videos grandes o viejos", d: "Respáldalos y bórralos desde Google Fotos o la Galería.", items: [mk("VID_20231224_235901.mp4", "DCIM/Camera/", 1840, 720), mk("VID_20250214_201010.mp4", "DCIM/Camera/", 612, 300)] },
+    { id: "vieja", t: "Fotos de más de 2 años", d: "Si ya están respaldadas, puedes quitarlas.", items: Array.from({ length: 4 }, (_, i) => mk(`IMG_2022080${i + 1}_15300${i}.jpg`, "DCIM/Camera/", 3.4, 860 + i)) },
+    { id: "captura", t: "Capturas de más de 6 meses", d: "Revisa: a veces son comprobantes.", items: [mk("Screenshot_20250301-091200.png", "Pictures/Screenshots/", 0.9, 286, { captura: true })] },
+    { id: "audio", t: "Audios de WhatsApp de más de 1 año", d: "Notas de voz viejas.", items: [mk("PTT-20240722-WA0011.opus", "WhatsApp Voice Notes/", 0.4, 508, { wa: true })] } ] };
+  ejemplo = true; pintarResultado();
+}
+
+/* ───── instalar ───── */
+let aviso = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); aviso = e; $("#btn-instalar").hidden = false; });
+$("#btn-instalar").onclick = async () => { if (!aviso) return; aviso.prompt(); try { await aviso.userChoice; } catch (e) {} aviso = null; $("#btn-instalar").hidden = true; };
+try { if (matchMedia("(display-mode: standalone)").matches) $("#i-instalar").hidden = true; } catch (e) {}
+
+/* ───── arranque ───── */
+$$("#c-marca button").forEach(b => b.classList.toggle("on", b.dataset.m === (marca || "android")));
+pintarConsejos(); pintarMover(); ejemploInicial(); pintarEquipo(); pintarInicio(); pintarFuentes(); detectar();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pintarPermisos(); });
+if (!puedeCarpeta) $("#a-estado").innerHTML = "Este navegador no deja elegir carpetas: usa <b>Chrome</b> o <b>Samsung Internet</b> actualizados para poder borrar copias. Igual puedes revisar con «Elegir fotos y videos».";
+db.get("fuentes").then(hs => { if (Array.isArray(hs) && hs.length && puedeCarpeta && !fuentes.length) { fuentes = hs.map(handle => ({ handle })); pintarFuentes(); pintarInicio(); pintarPermisos(); } });
+{ const u = leer("ultimo", null); if (u) db.get("ultimo").then(x => { if (!x) db.set("ultimo", u); }); }
+const t = location.hash.slice(1); if (t && $("#v-" + t)) ir(t);
+}
+</script>
+
+<div class="nueva" id="nueva" hidden><span>Hay una versión nueva lista.</span><button id="nueva-si">Actualizar</button></div>
+<script>
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (habia) document.getElementById("nueva").hidden = false; });
+  document.getElementById("nueva-si").onclick = () => location.reload();
+}
+</script>
+</body>
+</html>
