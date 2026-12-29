@@ -171,25 +171,29 @@ details[open] summary::after{transform:rotate(225deg);margin-top:6px}
 </div>
 <div id="mA" hidden>
 <style>#dH table{border-collapse:collapse;width:100%;margin:10px 0}#dH th,#dH td{text-align:start;padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums;font-size:16px;line-height:1.5}#dH tbody th{white-space:nowrap;font-weight:800;width:76px}#dH .n{background:light-dark(#fff3b0,#3a3515)}#dH .n th{padding-left:6px}#dH mark{background:var(--y);color:var(--yi);border-radius:6px;padding:2px 5px;font-weight:800}
-.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}.ad{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin:8px 0}.ad input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}#vl,#pl2{list-style:none;padding:0;margin:0}#pl2{margin-top:14px}#vl li,#pl2 li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}</style>
-<details id="dP"><summary>Mis apuntes</summary><div class="in">
-<p class="mut"><span id="pn"></span> Con los botones “Subió uno” y “Bajó uno” se apunta la hora sola. Si se te pasó, agrégala aquí:</p>
-<div class="ad" style="grid-template-columns:1fr 1fr"><input type="date" id="pf" aria-label="Fecha del apunte"><input type="time" id="ph" aria-label="Hora del apunte"><button class="txt" id="p1">↑ Subió</button><button class="txt" id="p2">↓ Bajó</button></div>
-<p class="mut" id="pm" aria-live="polite"></p><button class="txt" id="pc" hidden>Copiar para pasarle a Claude</button><ul id="pl2"></ul></div></details>
-<details id="dH" open><summary>Horas de subida y bajada</summary><div class="in">
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}.ad{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin:8px 0}.ad input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}.qh{display:flex;align-items:center;gap:10px;margin:12px 0}.qh input{font:inherit;font-weight:700;font-size:1.25rem;padding:10px 12px;border:1px solid #d3d8ea;border-radius:10px;flex:1;min-width:0;background:#fff;color:inherit}#qr{background:#ffd21f;color:#101540;border-radius:14px;padding:14px 16px}#qr small{display:block;font-size:1rem}#qr strong{display:block;font-size:2.1rem;line-height:1.15;margin:2px 0 6px}#qr ul{margin:0;padding-left:18px}#qr li{margin:4px 0}#dT{margin-top:14px}#tb>div{padding:12px 0;border-top:1px solid #d3d8ea}#tb h3{margin:0 0 6px;font-size:1rem}#tb p{display:grid;grid-template-columns:72px 1fr;margin:6px 0;font-variant-numeric:tabular-nums}#tb i{font-style:normal;display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px 4px}#tb mark{justify-self:start;margin:-1px 0 -1px -4px;padding:1px 4px}#tb .n{background:#eef1ff;margin:0 -8px;padding:12px 8px;border-radius:10px}#vl,#pl2{list-style:none;padding:0;margin:0}#pl2{margin-top:14px}#vl li,#pl2 li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}</style>
+<details id="dH" open><summary>¿A qué hora lo tomo?</summary><div class="in">
 <div class="sg"><button class="txt" id="hV">Lun a vie</button><button class="txt" id="hA">Sábado</button><button class="txt" id="hD">Domingo</button></div>
-<table><thead><tr><th scope="col">Hora</th><th scope="col">↑ Llega arriba</th><th scope="col">↓ Baja</th></tr></thead><tbody id="tb"></tbody></table>
+<p style="margin-top:16px"><b>¿Qué hora te sirve?</b></p>
+<div class="sg" style="grid-template-columns:1fr 1.3fr"><button class="txt" id="q1">Tomar el bus</button><button class="txt" id="q2">Llegar a Naranjal</button></div>
+<label class="qh">a las <input type="time" id="qt" value="07:00"></label>
+<div id="qr" aria-live="polite"></div>
+<details id="dT"><summary>Ver todas las horas</summary><p class="mut" id="hx"></p><div id="tb"></div></details>
 <p class="mut"><span id="hn"></span> Lo amarillo son las horas que tú viste.</p>
 <p style="margin-top:16px"><b>¿Notaste una hora fija? Agrégala</b></p>
 <div class="ad"><input type="time" id="ht" aria-label="Hora que viste"><button class="txt" id="hS">Sube</button><button class="txt" id="hB">Baja</button></div>
 <p class="mut" id="hm" aria-live="polite"></p><ul id="vl"></ul></div></details>
+<details id="dP"><summary>Mis apuntes</summary><div class="in">
+<p class="mut"><span id="pn"></span> Con los botones “Subió uno” y “Bajó uno” se apunta la hora sola. Si se te pasó, agrégala aquí:</p>
+<div class="ad" style="grid-template-columns:1fr 1fr"><input type="date" id="pf" aria-label="Fecha del apunte"><input type="time" id="ph" aria-label="Hora del apunte"><button class="txt" id="p1">↑ Subió</button><button class="txt" id="p2">↓ Bajó</button></div>
+<p class="mut" id="pm" aria-live="polite"></p><button class="txt" id="pc" hidden>Copiar para pasarle a Claude</button><ul id="pl2"></ul></div></details>
 <details><summary>Paraderos de esta ruta</summary><div class="in"><div id="pl"></div></div></details>
 <details><summary>¿Cómo funciona el radar?</summary><div class="in">
 <p class="web" hidden><b>Voy en el bus:</b> el celular de quien va adentro manda cuántos metros avanzó en la ruta. No manda tu nombre ni tu ubicación fuera de la ruta. Pasa por un servidor público y gratuito, así que cualquiera podría verlo.</p>
 <p><b>El bus aparece cuando alguien avisa.</b> La ATU sí recibe el GPS de los buses, pero no encontré que lo comparta al público. Por eso el radar parte del último aviso y lo va moviendo por la ruta.</p>
 <p><b>Ejemplo:</b> ves pasar el bus y tocas “Acaba de pasar uno”. La app cuenta cuánto falta para el siguiente. Con tres avisos seguidos o más, aprende cada cuánto pasa de verdad.</p>
 <p><b>Los números amarillos</b> son los minutos que faltarían si el bus estuviera en ese paradero. Son aproximados: 12 km/h en hora punta, 15 el resto del día y 20 de noche.</p>
-<p><b>Rutas, paraderos y horarios:</b> del portal de mapas de la ATU, reunidos por los proyectos abiertos limarutas y metropolitano-rutas. En Santo Domingo, Torre Blanca y algunos paraderos más, la ubicación es aproximada. La frecuencia de 8 a 15 min es un supuesto. En Tahuantinsuyo cambia según el día; mira “Horas de subida y bajada”.</p>
+<p><b>Rutas, paraderos y horarios:</b> del portal de mapas de la ATU, reunidos por los proyectos abiertos limarutas y metropolitano-rutas. En Santo Domingo, Torre Blanca y algunos paraderos más, la ubicación es aproximada. La frecuencia de 8 a 15 min es un supuesto. En Tahuantinsuyo cambia según el día; mira “¿A qué hora lo tomo?”.</p>
 <p><b>Tahuantinsuyo:</b> el mismo bus sube y da la vuelta en Mascaypacha, así que el radar lo sigue desde que sale de Naranjal. Supone que espera 1 min arriba, como se vio el 26 de diciembre; si marcas “Subió uno” y “Bajó uno”, aprende la espera real.</p>
 <p class="mut">Calles: © colaboradores de OpenStreetMap.</p></div></details>
 </div>
@@ -562,7 +566,7 @@ navigator.permissions?.query({name:'geolocation'}).then(p=>{if(WEB&&p.state==='g
 
 /* ===== HORAS DE SUBIDA Y BAJADA (Tahuantinsuyo) =====
    S = el bus llega arriba, a Mascaypacha. B = el bus sale de Mascaypacha para bajar. */
-const RH='AN-01',fH=F.find(f=>f.k===RH),ZT=turn(fH.d[1]),LT=fH.d[1].L,VK=KEY+'.vistos';let VI=[],hy='';
+const RH='AN-01',fH=F.find(f=>f.k===RH),ZT=turn(fH.d[1]),LT=fH.d[1].L,VK=KEY+'.vistos';let VI=[],hy='';let qa=false;
 const okV=x=>x&&(x.k==='S'||x.k==='B')&&Number.isInteger(x.m)&&x.m>=0&&x.m<1440&&'VAD'.includes(x.y)&&x.y.length===1;
 try{VI=JSON.parse(localStorage.getItem(VK)||'[{"id":"h1","k":"S","m":416,"y":"V"},{"id":"h2","k":"S","m":475,"y":"V"}]').filter(okV)}catch{}
 const keepV=()=>{try{localStorage.setItem(VK,JSON.stringify(VI))}catch{}};
@@ -583,22 +587,38 @@ waitM=()=>{const r=topR(),g=[];for(let i=1;i<r.length;i++)if(r[i-1].k==='S'&&r[i
 const seenH=y=>{const o=VI.filter(v=>v.y===y).map(v=>({k:v.k,m:v.m}));for(const k of'SB'){const z=topR().filter(r=>r.k===k).map(r=>{const d=new Date(new Date(r.t).toLocaleString('en-US',{timeZone:'America/Lima'}));return{y:grpD(d),m:minD(d),f:iso(d)}}).filter(r=>r.y===y).sort((a,b)=>a.m-b.m);let c=[];const end=()=>{if(new Set(c.map(q=>q.f)).size>=2){const m=Math.round(avg(c.map(q=>q.m)));if(!o.some(q=>q.k===k&&Math.abs(q.m-m)<5))o.push({k,m})}c=[]};z.forEach(r=>{if(c.length&&r.m-c[0].m>6)end();c.push(r)});end()}return o};
 const timesH=(k,y)=>{const D=y==='D',o=[];for(let m=k==='B'?300:330;m<=(k==='B'?(D?1350:1410):(D?1380:1440));m+=ivAt(y,m))o.push({m:k==='B'?m:Math.round(m+upT(m,y))});
   const s=seenH(y).filter(v=>v.k===k);return[...o.filter(a=>!s.some(b=>Math.abs(b.m-a.m)<5)),...s.map(v=>({m:v.m,v:1}))].sort((a,b)=>a.m-b.m)};
-const nextH=k=>{const n=lima(),m=minD(n),now=Date.now(),y=grpD(n),iv=ivAt(y,m),r=topR(),a=r.filter(q=>q.k===k&&now-q.t<45*6e4).at(-1),c=[];
-  if(a){let t=a.t;while(t<=now+1e3)t+=iv*6e4;c.push({in:(t-now)/6e4,src:'Según el último aviso'})}
+/* minutos entre la hora de arriba y la hora en tu paradero (negativo si va subiendo) */
+const offH=(k,m,y)=>k==='B'?(S.d===1&&S.p>fH.d[1].b?dnT(m,y,stp()[1]):0):(S.d===0&&S.p<8?-toTop(stp()[1],velAt(m,y)):0);
+const nextH=k=>{const n0=lima(),off=offH(k,minD(n0),grpD(n0)),x=nextT(k,off);return x&&{...x,off}};
+const nextT=(k,off)=>{const n=lima(),m=minD(n),now=Date.now(),y=grpD(n),iv=ivAt(y,m),r=topR(),a=r.filter(q=>q.k===k&&now-q.t<45*6e4).at(-1),c=[];
+  if(a){let t=a.t;while(t+off*6e4<=now+1e3)t+=iv*6e4;c.push({in:(t-now)/6e4,src:'Según el último aviso'})}
   if(k==='B'){const s=r.filter(q=>q.k==='S'&&now-q.t<20*6e4).at(-1);if(s&&!r.some(q=>q.k==='B'&&q.t>s.t)){const t=Math.max(now,s.t+waitM()*6e4);c.length=0;c.push({in:(t-now)/6e4,src:'Es el que acaba de subir'})}}
   LV.forEach(l=>{if(l.r!==RH||now-l.t>18e4)return;if(k==='S'&&l.d===0&&l.m<ZT)c.unshift({in:(ZT-l.m)/Math.max(100,(l.v+vel())/2),src:'En vivo'})});
   if(c.length)return{...c[0],m:m+c[0].in};
-  for(let q=0;q<3;q++){const d=day(iso(n),q),z=timesH(k,grpD(d)).find(t=>q||t.m>=m-.5);if(z)return{in:z.m-m+q*1440,m:z.m,v:z.v,q,src:z.v?'Tú lo viste a esta hora':''}}return null};
+  for(let q=0;q<3;q++){const d=day(iso(n),q),z=timesH(k,grpD(d)).find(t=>q||t.m+off>=m-.5);if(z)return{in:z.m-m+q*1440,m:z.m,v:z.v,q,src:z.v?'Tú lo viste a esta hora':''}}return null};
 const inT=x0=>{const x=Math.round(x0);return x<1?'ahora':x<60?`en ${x} min`:`en ${Math.floor(x/60)} h${x%60?` ${x%60} min`:''}`};
 const drawH=()=>{const on=S.r===RH&&!isRide();$('hs').hidden=!on;$('dH').hidden=S.r!==RH;$('pS').hidden=$('pB').hidden=S.r!==RH||isRide()||isAsk();if(S.r===RH)$('pa').hidden=true;if(S.r!==RH)return;
   const y=typ(lima()),card=(k,t)=>{const x=nextH(k);if(!x)return'';const up=k==='S',p=stp(),to=x.q===1?' de mañana':'';
-    const l=up?`Sale de Naranjal ${short(x.m-upT(x.m,y))}`:`Llega a Naranjal ${short(x.m+dnT(x.m,y,LT))}`;
-    const e=up&&S.d===0&&S.p>0?`Pasa por ${p[0]} ${short(x.m-toTop(p[1],velAt(x.m,y)))}`:!up&&S.d===1&&S.p>fH.d[1].b?`Pasa por ${p[0]} ${short(x.m+dnT(x.m,y,p[1]))}`:'';
-    return`<div class="h${k}"><b>${up?'↑ Sube':'↓ Baja'}</b><small>${up?'Llega arriba':'Sale de arriba'}</small><strong>${short(x.m)}</strong><em>${x.q?(hhmm(x.m).includes('a')?'a. m.':'p. m.')+to:inT(x.in)}</em>${e?`<span><u>${e}</u></span>`:''}<span>${l}</span>${x.src?`<i>${x.src}</i>`:''}</div>`};
+    const my=x.off!==0,w=x.m+x.off,wi=x.in+x.off,q=x.q,l=up?`${x.m-upT(x.m,y)<minD(lima())-.5&&!x.q?'Salió':'Sale'} de Naranjal ${short(x.m-upT(x.m,y))}`:`Llega a Naranjal ${short(x.m+dnT(x.m,y,LT))}`;
+    const e=my?(up?`Llega al último paradero ${short(x.m)}`:`${x.in<-.5?'Salió':'Sale'} del último paradero ${short(x.m)}`):'';
+    return`<div class="h${k}"><b>${up?'↑ Sube':'↓ Baja'}</b><small>${my?'Pasa por '+p[0]:up?'Llega al último paradero':'Sale del último paradero'}</small><strong>${short(w)}</strong><em>${q?(hhmm(w).includes('a')?'a. m.':'p. m.')+to:inT(wi)}</em>${e?`<span>${e}</span>`:''}<span>${l}</span>${x.src?`<i>${x.src}</i>`:''}</div>`};
   const h=card('S')+card('B')+`<p>Horas aproximadas, no oficiales: calculo 1 bus cada ${ivAt(grpD(lima()),minD(lima()))} min a esta hora.</p>`;if($('hs').dataset.h!==h){$('hs').innerHTML=h;$('hs').dataset.h=h}
   if(!hy)hy=grpD(lima());$('hV').setAttribute('aria-pressed',hy==='V');$('hA').setAttribute('aria-pressed',hy==='A');$('hD').setAttribute('aria-pressed',hy==='D');
-  const A=timesH('S',hy),B=timesH('B',hy),nh=hy===grpD(lima())?lima().getHours():-1,cel=(z,q)=>z.filter(t=>Math.floor(t.m/60)===q).map(t=>t.v?`<mark>:${p2(t.m%60)}</mark>`:`:${p2(t.m%60)}`).join(' ')||'–';let tb='';
-  for(let q=5;q<=24;q++){if(!A.some(t=>Math.floor(t.m/60)===q)&&!B.some(t=>Math.floor(t.m/60)===q))continue;tb+=`<tr${q===nh?' class="n"':''}><th scope="row">${q%12||12} ${q<12||q===24?'a. m.':'p. m.'}</th><td>${cel(A,q)}</td><td>${cel(B,q)}</td></tr>`}
+  /* a qué hora tomarlo */
+  const up=S.d===0,k=up?'S':'B',pi=up?(S.p<8?S.p:0):Math.max(S.p,fH.d[1].b),st=fH.d[S.d].s[pi],nm=st[0].replace(' (arriba)',''),fin=up?'al último paradero':'a Naranjal';
+  const at0=(q,m)=>q==='S'?(up?m-toTop(st[1],velAt(m,hy)):m):(up?m:m+(pi>fH.d[1].b?dnT(m,hy,st[1]):0));
+  const Z=timesH(k,hy).map(t=>({p:at0(k,t.m),f:up?t.m:t.m+dnT(t.m,hy,LT)}));
+  $('q1').setAttribute('aria-pressed',!qa);$('q2').setAttribute('aria-pressed',qa);$('q2').textContent='Llegar '+fin;
+  const[a,b]=($('qt').value||'').split(':').map(Number),T=a*60+b;let ans='Pon una hora.';
+  if(T>=0){let i=-1;if(qa)Z.forEach((z,n)=>{if(z.f<=T)i=n});else Z.forEach((z,n)=>{if(i<0||Math.abs(z.p-T)<Math.abs(Z[i].p-T))i=n});
+    if(i<0||(!qa&&Math.abs(Z[i].p-T)>45)||(qa&&T-Z[i].f>60))ans='A esa hora no calculo ningún bus. Prueba con otra.';
+    else{const z=Z[i],g=Z[i+1];ans=`<small>Toma el bus que pasa por ${nm} a las</small><strong>${hhmm(z.p)}</strong><ul><li>Espéralo en el paradero desde las <b>${hhmm(z.p-5)}</b></li><li>Llegas ${fin} a las <b>${hhmm(z.f)}</b></li>${g?`<li>Si lo pierdes, el siguiente pasa a las <b>${hhmm(g.p)}</b></li>`:'<li>Es el último del día</li>'}</ul>`}}
+  if($('qr').dataset.h!==ans){$('qr').innerHTML=ans;$('qr').dataset.h=ans}
+  /* todas las horas, completas */
+  const A=timesH('S',hy).map(t=>({m:at0('S',t.m),v:t.v})),B=timesH('B',hy).map(t=>({m:at0('B',t.m),v:t.v})),nh=hy===grpD(lima())?lima().getHours():-1;
+  const cel=(z,q)=>z.filter(t=>Math.floor(Math.round(t.m)/60)===q).map(t=>t.v?`<mark>${short(t.m)}</mark>`:`<span>${short(t.m)}</span>`).join('')||'<span>ninguno</span>',hq=q=>`${q%12||12} ${q%24<12?'a. m.':'p. m.'}`;let tb='';
+  $('hx').innerHTML=`<b>↑ Sube:</b> hora en que ${up&&pi<8&&pi>0?'pasa por '+nm:up?'sale de Naranjal':'llega al último paradero, Mascaypacha'}.<br><b>↓ Baja:</b> hora en que ${!up&&pi>fH.d[1].b?'pasa por '+nm:'sale del último paradero, Mascaypacha'}.`;
+  for(let q=4;q<=24;q++){const x=cel(A,q),w=cel(B,q);if(!x.includes(':')&&!w.includes(':'))continue;tb+=`<div class="${q===nh?'n':''}"><h3>De ${hq(q)} a ${hq(q+1)}</h3><p><b>↑ Sube</b><i>${x}</i></p><p><b>↓ Baja</b><i>${w}</i></p></div>`}
   if($('tb').dataset.h!==tb){$('tb').innerHTML=tb;$('tb').dataset.h=tb}
   const vl=VI.filter(v=>v.y===hy).sort((a,b)=>a.m-b.m).map(v=>`<li><span>${v.k==='S'?'Sube':'Baja'} a las ${hhmm(v.m)}</span><button class="txt" data-v="${esc(v.id)}">Borrar</button></li>`).join('');if($('vl').dataset.h!==vl){$('vl').innerHTML=vl;$('vl').dataset.h=vl}
   const L=learn(),de=c=>`${L[c]||base0(c)} min${L[c]?' (según tus apuntes)':''}`;
@@ -623,6 +643,11 @@ const addP=k=>{const f=$('pf').value,h=$('ph').value;if(!f||!h){$('pm').textCont
 $('p1').onclick=()=>addP('S');$('p2').onclick=()=>addP('B');
 $('pl2').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!b.dataset.y){b.dataset.y=1;b.textContent='¿Seguro?';return}const id=b.dataset.p;AV=AV.filter(x=>x.id!==id);keepA();drawA();if(db)db.doc('avisos/'+id).delete().catch(()=>{})};
 $('pc').onclick=async()=>{const t='Mis apuntes de Tahuantinsuyo:\n'+propios().reverse().map(x=>{const d=hora(x.t);return`${iso(d)} ${p2(d.getHours())}:${p2(d.getMinutes())} ${x.d===0?'subió':'bajó'} en ${fH.d[x.d].s[x.s][0]}`}).join('\n');try{await navigator.clipboard.writeText(t);$('pc').textContent='Copiado. Pégalo en el chat'}catch{$('pc').textContent='No se pudo copiar'}setTimeout(()=>$('pc').textContent='Copiar para pasarle a Claude',3000)};
+
+let qa0;try{qa0=JSON.parse(localStorage.getItem(KEY+'.plan')||'null')}catch{}
+qa=!!(qa0&&qa0.a);if(qa0&&/^\d\d:\d\d$/.test(qa0.t))$('qt').value=qa0.t;
+const keepQ=()=>{try{localStorage.setItem(KEY+'.plan',JSON.stringify({a:qa,t:$('qt').value}))}catch{}drawH()};
+$('q1').onclick=()=>{qa=false;keepQ()};$('q2').onclick=()=>{qa=true;keepQ()};$('qt').oninput=keepQ;
 
 view(S.v==='A'?'A':'T');requestAnimationFrame(loop);setInterval(()=>{if(S.v==='A'&&!document.hidden){drawA()}},WEB?5000:15000);
 
