@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Salgo ya? Metropolitano</title>
+<meta name="description" content="Radar y horarios del Metropolitano de Lima, sus alimentadores y la troncal.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d3fd1">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131c);--ink:light-dark(#12173a,#eef0fb);--mut:light-dark(#4d5374,#adb3d0);--line:light-dark(#d3d8ea,#30354d);--field:light-dark(#1d3fd1,#1a35ad);--y:#ffd21f;--yi:#12173a;--link:light-dark(#1d3fd1,#9db1ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.w{max-width:560px;margin:auto;padding:0 18px}
+h1,h2,h3,p{margin:0}button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+a,button,select,input{min-height:44px}:focus-visible{outline:3px solid var(--y);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.mut{color:var(--mut);font-size:15px}[hidden]{display:none!important}
+.txt{background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-weight:600;color:var(--link)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--field);color:#fff;padding:16px 0 24px}
+.top h1{font-size:20px;line-height:1.2;font-weight:800;display:flex;justify-content:space-between;gap:12px}
+#clk{font-weight:600;font-variant-numeric:tabular-nums}
+.card{background:#fff;color:#12173a;border-radius:14px;margin:12px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) 56px;color-scheme:light}
+.card label{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;padding-left:14px;font-size:15px;color:#4d5374}
+.card label+label{border-top:1px solid #d3d8ea;grid-row:2}.card .loc{grid-row:3}
+.card select{border:0;background:transparent;font-size:18px;font-weight:800;color:#12173a;height:50px;width:100%}
+#swap{grid-column:2;grid-row:1/3;border:0;border-left:1px solid #d3d8ea;background:transparent;color:#1d3fd1;display:grid;place-items:center;border-radius:0 14px 14px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid #fff;border-radius:12px;overflow:hidden}
+.seg button{background:transparent;color:#fff;border:0;padding:2px 8px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:#12173a}
+#cust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#cust select,#cust input{width:100%;background:#fff;color:#12173a;border:0;border-radius:10px;padding:6px 12px;font-size:17px;font-weight:600;color-scheme:light}
+#ans{margin:22px 0 18px;min-height:250px}
+#ans h2{font-size:clamp(38px,12vw,52px);line-height:1;font-weight:800;margin-bottom:8px}
+#ans .eta{font-size:20px;font-weight:600;line-height:1.3}#ans .sub{font-size:15px;margin-top:2px}
+.trip{list-style:none;margin:20px 0 0;padding:0}
+.trip li{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding-bottom:18px}
+.trip li:not(:last-child)::before{content:"";position:absolute;left:20px;top:20px;bottom:-10px;width:12px;background:var(--y)}
+.trip li:last-child{padding:0;align-items:center}
+.sv{position:relative;background:var(--y);color:var(--yi);font-weight:800;border-radius:12px;height:52px;padding-top:4px;display:grid;place-items:center;font-size:30px;line-height:1;box-shadow:0 0 0 4px var(--field)}
+.sv.l{font-size:22px}
+.trip b{display:block;font-size:19px;font-weight:800;line-height:1.2}.trip div span{display:block;font-size:15px;line-height:1.35}
+.dot{position:relative;width:32px;height:32px;margin-left:10px;border-radius:50%;background:#fff;border:9px solid #12173a}
+#reg{background:var(--y);color:var(--yi);border-radius:14px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+#rb{background:#12173a;color:#fff;border:0;border-radius:10px;font-weight:800;font-size:19px;min-height:54px;padding:4px 18px}
+#reg.off #rb{grid-column:1/3}
+#rl{font-weight:600;font-size:15px;line-height:1.2;padding-left:6px}#rt{display:block;font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+#ru{grid-column:1/3;background:transparent;border:0;text-decoration:underline;font-weight:600}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.go a{border:2px solid #fff;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;display:grid;place-items:center;text-align:center;line-height:1.2;padding:8px}
+</style>
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+.tabs button{background:transparent;color:#fff;border:0;border-bottom:4px solid rgb(255 255 255/.25);font-weight:600;font-size:17px;padding:4px}
+.tabs button[aria-pressed=true]{border-color:var(--y);font-weight:800}
+#vA .card{grid-template-columns:minmax(0,1fr)}
+#vA .card label{grid-template-columns:78px minmax(0,1fr)}
+#an{margin:20px 0 14px}
+#an h2{font-size:clamp(34px,10.5vw,48px);line-height:1;font-weight:800;margin-bottom:8px}
+#an .eta{font-size:18px;font-weight:600;line-height:1.3}#an .sub{font-size:15px;margin-top:2px}
+#hs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}#an:not([hidden])+#hs{margin-top:0}
+#hs div{border-radius:14px;padding:12px 14px;background:#fff;color:#12173a;display:flex;flex-direction:column}#hs .hB{background:var(--y)}
+#hs b{font-size:19px;font-weight:800;line-height:1.2}#hs small,#hs span,#hs i{font-size:14px;line-height:1.3;font-style:normal}#hs strong{font-size:clamp(40px,13vw,54px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;margin-top:6px}
+#hs em{font-style:normal;font-weight:800;font-size:18px;line-height:1.2;margin-bottom:6px}#hs u{text-decoration:none;font-weight:800}#hs i{margin-top:4px;font-weight:600}
+#hs p{grid-column:1/-1;font-size:14px;line-height:1.3}
+#pS,#pB{border:0;border-radius:14px;font-weight:800;font-size:19px;min-height:58px;padding:4px 10px;background:#fff;color:#12173a}#pB{background:var(--y)}.bt{grid-template-columns:1fr 1fr!important}.bt #pv,.bt #pa{grid-column:1/-1}
+#mp{position:relative;border-radius:14px;overflow:hidden;background:light-dark(#142fa8,#10246f)}
+#mp canvas{display:block;width:100%;height:clamp(290px,44svh,430px);touch-action:none;cursor:grab}
+#mp .z{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+#mp .z button{width:44px;height:44px;border:0;border-radius:10px;background:#fff;color:#12173a;font-size:24px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0}
+#mp small{position:absolute;left:8px;bottom:6px;font-size:13px;line-height:1.2;color:#fff;text-shadow:0 0 4px #10246f,0 0 4px #10246f}
+#pk{margin:10px 0;font-size:16px;font-weight:600;line-height:1.35}
+#pk div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+#pk button{border-radius:12px;font-weight:600;padding:6px 10px;line-height:1.2;border:2px solid #fff;background:transparent;color:#fff}
+#pk button:first-child{background:#fff;color:#12173a}
+#cn{font-size:15px;margin-top:8px}#cn:empty{display:none}
+.bt{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:10px}
+#pv{background:#fff;color:#12173a;border:0;border-radius:14px;font-weight:800;font-size:19px;min-height:58px;padding:4px 10px}#pv.on{background:var(--y)}
+.loc{grid-column:1/-1;background:transparent;border:0;border-top:1px solid #d3d8ea;color:#1d3fd1;font-weight:600;font-size:16px;text-align:start;padding:6px 14px;line-height:1.25}
+#pk:empty{display:none}#pk div:has(button:only-child){grid-template-columns:1fr}
+#pa{padding:4px 10px;background:var(--y);color:var(--yi);border:0;border-radius:14px;font-weight:800;font-size:19px;min-height:58px}
+#ok{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;min-height:44px}
+#ok button{background:transparent;border:0;color:#fff;text-decoration:underline;font-weight:600}
+#tr,#inv,#ins{grid-column:1/3;border:2px solid #fff;background:transparent;color:#fff;font-weight:600;border-radius:12px;padding:8px}
+</style>
+<div class="top"><div class="w">
+  <h1>¿Salgo ya? <span id="clk"></span></h1>
+  <div class="tabs"><button id="tA">Alimentador</button><button id="tT">Troncal</button></div>
+  <div id="vT">
+  <div class="card">
+    <label>De <select id="fr" aria-label="Salgo de"></select></label>
+    <label>A <select id="to" aria-label="Voy a"></select></label>
+    <button id="ut" class="loc web" hidden>Usar mi ubicación</button>
+    <button id="swap" aria-label="Invertir: ida y vuelta"><svg width="24" height="34" viewBox="0 0 24 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 30V5M2 10l5-6 5 6M17 4v25M12 24l5 6 5-6"/></svg></button>
+  </div>
+  <div class="seg"><button id="now">Salir ahora</button><button id="lat">Llegar a una hora</button></div>
+  <div id="cust" hidden><select id="dy" aria-label="Día"></select><input type="time" id="tm" aria-label="Hora a la que quieres llegar"></div>
+  <div id="ans" aria-live="polite"></div>
+  <div id="reg" class="off"><p id="rl" hidden></p><button id="rb"></button><button id="ru" hidden>Me equivoqué, deshacer</button></div>
+  <div class="go">
+    <a target="_blank" rel="noopener" href="https://www.turuta.org/">Abrir TuRuta</a>
+    <a id="gT" target="_blank" rel="noopener" href="#">Ver tráfico</a>
+  </div>
+  </div>
+
+  <div id="vA" hidden>
+    <div class="card">
+      <label>Ruta <select id="ar" aria-label="Ruta del alimentador"></select></label>
+      <label>Subo en <select id="ap" aria-label="Paradero donde subo"></select></label>
+      <button id="ug" class="loc web" hidden>Usar mi ubicación</button>
+    </div>
+    <div class="seg"><button id="a1"></button><button id="a0"></button></div>
+    <div id="an" aria-live="polite"></div>
+    <div id="hs" aria-live="polite" hidden></div>
+    <div id="mp"><canvas id="cv" role="img" aria-label="Mapa de la ruta con sus paraderos y los buses avisados"></canvas>
+      <div class="z"><button id="zi" aria-label="Acercar el mapa">+</button><button id="zo" aria-label="Alejar el mapa">−</button><button id="zc" aria-label="Volver a mi paradero"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M11 0v6M11 16v6M0 11h6M16 11h6"/></svg></button></div>
+      <small>© OpenStreetMap</small></div>
+    <p id="cn"></p>
+    <div id="pk"></div>
+    <div class="bt"><button id="pa">Acaba de pasar uno</button><button id="pS" hidden>↑ Subió uno</button><button id="pB" hidden>↓ Bajó uno</button><button id="pv" hidden>Voy en el bus</button></div>
+    <div id="ok" hidden><span id="okt"></span><button id="oku">Deshacer</button></div>
+    <div class="go">
+      <a target="_blank" rel="noopener" href="https://www.turuta.org/">Abrir TuRuta</a>
+      <a id="aT" target="_blank" rel="noopener" href="#">Ver tráfico</a>
+      <button id="tr"></button>
+      <button id="ins" hidden>Instalar la app</button>
+      <button id="inv" class="web" hidden>Invitar a alguien de mi ruta</button>
+    </div>
+  </div>
+</div></div>
+<main class="w">
+<style>
+main{padding-bottom:40px!important}
+details{border-bottom:1px solid var(--line)}
+summary{font-weight:800;font-size:19px;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:11px;height:11px;border:solid var(--link);border-width:0 3px 3px 0;transform:rotate(45deg);margin:-6px 6px 0 0;flex:none}
+details[open] summary::after{transform:rotate(225deg);margin-top:6px}
+.in{padding-bottom:20px}.in p{margin:0 0 10px}
+#altl{display:grid}#altl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:start;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 0}
+#altl b,#altl .t{font-size:17px;font-weight:800}#altl [aria-pressed=true] b{color:var(--link)}
+#st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:8px}
+#st div{border-top:4px solid var(--field);padding-top:8px;font-size:14px;line-height:1.3;color:var(--mut)}#st b{display:block;font-size:26px;color:var(--ink);line-height:1.1}
+#hist{list-style:none;padding:0;margin:0 0 12px}#hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px;line-height:1.4}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;width:100%;text-align:start;background:transparent;border:0;padding:5px 0;position:relative;align-items:center}
+.row::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:8px;background:var(--line)}
+.row.on::before{background:var(--field)}
+.row i{width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--mut);margin-left:6px;position:relative}
+.row.on i{border-color:var(--field)}.row.end i{background:var(--y);border-color:var(--ink);width:24px;height:24px;margin-left:3px}
+.row b{font-weight:600;font-size:17px;line-height:1.25}.row.end b{font-weight:800}
+.row span span{display:block;font-size:14px;color:var(--mut);line-height:1.3}
+.in .br{margin:8px 0 2px 40px;font-size:15px;font-weight:800}.set{display:flex;gap:8px;margin:2px 0 8px 40px}
+#ali{display:grid}#ali a,.lk{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;padding:8px 0}#ali a span{color:var(--link);font-weight:600;flex:none}#ali h3{font-size:16px;margin:14px 0 6px}
+</style>
+<div id="mT">
+<details id="dA"><summary>Otras rutas</summary><div class="in"><div id="altl"></div><a class="lk" id="gD" target="_blank" rel="noopener" href="#">Ver este viaje en Google Maps</a><a class="lk" id="gS" target="_blank" rel="noopener" href="#">Cómo llegar a la estación</a></div></details>
+<details><summary>Mis viajes</summary><div class="in"><p class="mut" id="mt">Toca el botón amarillo al llegar, al subir y al bajar. Con 3 viajes iguales, la app usa tus tiempos.</p><div id="st"></div><ul id="hist"></ul><button class="txt" id="cp" hidden>Copiar para Excel</button><p class="mut" id="sv" style="margin-top:10px"></p></div></details>
+<details><summary>Mapa de estaciones</summary><div class="in"><p class="mut">Toca una estación para usarla en tu viaje.</p><div id="line"></div></div></details>
+<details><summary>¿Qué tan exacto es?</summary><div class="in">
+<p><b>No ve los buses en vivo.</b> Para eso está el botón “Abrir TuRuta”.</p>
+<p><b>Horarios y paradas:</b> de metrolima.net, metrolima.info y Andina, revisados el 23 de diciembre de 2026. No son la web oficial; ante la duda, manda la ATU.</p>
+<p><b>Hora de llegada:</b> aproximada, con 2 o 3 minutos por estación y la frecuencia publicada. Para la ruta C y el Expreso 5 no encontré frecuencia y puse un supuesto. En hora punta la cola puede demorar más.</p></div></details>
+</div>
+<div id="mA" hidden>
+<style>#dH table{border-collapse:collapse;width:100%;margin:10px 0}#dH th,#dH td{text-align:start;padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums;font-size:16px;line-height:1.5}#dH tbody th{white-space:nowrap;font-weight:800;width:76px}#dH .n{background:light-dark(#fff3b0,#3a3515)}#dH .n th{padding-left:6px}#dH mark{background:var(--y);color:var(--yi);border-radius:6px;padding:2px 5px;font-weight:800}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}.ad{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin:8px 0}.ad input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}#vl,#pl2{list-style:none;padding:0;margin:0}#pl2{margin-top:14px}#vl li,#pl2 li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}</style>
+<details id="dP"><summary>Mis apuntes</summary><div class="in">
+<p class="mut"><span id="pn"></span> Con los botones “Subió uno” y “Bajó uno” se apunta la hora sola. Si se te pasó, agrégala aquí:</p>
+<div class="ad" style="grid-template-columns:1fr 1fr"><input type="date" id="pf" aria-label="Fecha del apunte"><input type="time" id="ph" aria-label="Hora del apunte"><button class="txt" id="p1">↑ Subió</button><button class="txt" id="p2">↓ Bajó</button></div>
+<p class="mut" id="pm" aria-live="polite"></p><button class="txt" id="pc" hidden>Copiar para pasarle a Claude</button><ul id="pl2"></ul></div></details>
+<details id="dH" open><summary>Horas de subida y bajada</summary><div class="in">
+<div class="sg"><button class="txt" id="hV">Lun a vie</button><button class="txt" id="hA">Sábado</button><button class="txt" id="hD">Domingo</button></div>
+<table><thead><tr><th scope="col">Hora</th><th scope="col">↑ Llega arriba</th><th scope="col">↓ Baja</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="mut"><span id="hn"></span> Lo amarillo son las horas que tú viste.</p>
+<p style="margin-top:16px"><b>¿Notaste una hora fija? Agrégala</b></p>
+<div class="ad"><input type="time" id="ht" aria-label="Hora que viste"><button class="txt" id="hS">Sube</button><button class="txt" id="hB">Baja</button></div>
+<p class="mut" id="hm" aria-live="polite"></p><ul id="vl"></ul></div></details>
+<details><summary>Paraderos de esta ruta</summary><div class="in"><div id="pl"></div></div></details>
+<details><summary>¿Cómo funciona el radar?</summary><div class="in">
+<p class="web" hidden><b>Voy en el bus:</b> el celular de quien va adentro manda cuántos metros avanzó en la ruta. No manda tu nombre ni tu ubicación fuera de la ruta. Pasa por un servidor público y gratuito, así que cualquiera podría verlo.</p>
+<p><b>El bus aparece cuando alguien avisa.</b> La ATU sí recibe el GPS de los buses, pero no encontré que lo comparta al público. Por eso el radar parte del último aviso y lo va moviendo por la ruta.</p>
+<p><b>Ejemplo:</b> ves pasar el bus y tocas “Acaba de pasar uno”. La app cuenta cuánto falta para el siguiente. Con tres avisos seguidos o más, aprende cada cuánto pasa de verdad.</p>
+<p><b>Los números amarillos</b> son los minutos que faltarían si el bus estuviera en ese paradero. Son aproximados: 12 km/h en hora punta, 15 el resto del día y 20 de noche.</p>
+<p><b>Rutas, paraderos y horarios:</b> del portal de mapas de la ATU, reunidos por los proyectos abiertos limarutas y metropolitano-rutas. En Santo Domingo, Torre Blanca y algunos paraderos más, la ubicación es aproximada. La frecuencia de 8 a 15 min es un supuesto. En Tahuantinsuyo cambia según el día; mira “Horas de subida y bajada”.</p>
+<p><b>Tahuantinsuyo:</b> el mismo bus sube y da la vuelta en Mascaypacha, así que el radar lo sigue desde que sale de Naranjal. Supone que espera 1 min arriba, como se vio el 26 de diciembre; si marcas “Subió uno” y “Bajó uno”, aprende la espera real.</p>
+<p class="mut">Calles: © colaboradores de OpenStreetMap.</p></div></details>
+</div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* Estaciones: id, nombre, minuto acumulado aprox., zona */
+const ST=[['chi','Chimpu Ocllo',0,'N'],['inc','Los Incas',8,'N'],['bel','Andrés Belaunde',14,'N'],['ago','22 de Agosto',18,'N'],['veg','Las Vegas',21,'N'],['uni','Universidad',24,'N'],['nar','Naranjal',29,'N'],['iza','Izaguirre',32,'N'],['pac','Pacífico',34,'N'],['ind','Independencia',36,'N'],['jaz','Los Jazmines',38,'N'],['tov','Tomás Valle',40,'N'],['mil','El Milagro',42,'N'],['hon','Honorio Delgado',45,'N'],['uin','UNI',47,'N'],['par','Parque del Trabajo',50,'N'],['caq','Caquetá',53,'N'],
+['ram','Ramón Castilla',57,'A'],['tac','Tacna',59,'A'],['jir','Jirón de la Unión',61,'A'],['col','Colmena',63,'A'],['dos','Dos de Mayo',57,'U'],['qui','Quilca',59,'U'],['esp','España',61,'U'],
+['cen','Estación Central',66,'S'],['est','Estadio Nacional',68,'S'],['mex','México',70,'S'],['can','Canadá',72,'S'],['jav','Javier Prado',75,'S'],['cym','Canaval y Moreyra',77,'S'],['ara','Aramburú',79,'S'],['oru','Domingo Orué',81,'S'],['ang','Angamos',83,'S'],['pal','Ricardo Palma',85,'S'],['ben','Benavides',87,'S'],['jul','28 de Julio',89,'S'],['flo','Plaza de Flores',91,'S'],['bal','Balta',93,'S'],['bul','Bulevar',95,'S'],['eun','Estadio Unión',97,'S'],['esc','Escuela Militar',99,'S'],['ter','Terán',101,'S'],['ros','Rosario de Villa',103,'S'],['mat','Matellini',106,'S']];
+const N={},P={};ST.forEach(([i,n,p])=>{N[i]=n;P[i]=p});
+const GEO=[[14,'-11.935051,-77.056404'],[29,'-11.982643,-77.058695'],[34,'-11.994758,-77.056074'],[66,'-12.057696,-77.035953'],[75,'-12.090583,-77.022886'],[91,'-12.136414,-77.018678']];
+const L=s=>s.split(' '),R=a=>[...a].reverse(),H=(h,m=0)=>h*60+m;
+const sN='nar iza pac ind jaz tov mil hon uin par caq',sS='est mex can jav cym ara oru ang pal ben jul flo bal bul eun esc ter ros mat';
+const A=L(sN+' ram tac jir col cen'),B=L('chi inc bel ago veg uni '+sN+' dos qui esp cen'),C=L('ram tac jir col cen '+sS),D=L(sN+' dos qui esp cen');
+const E1=L('cen est jav cym ang jul bal eun ter mat'),E5=L('nar iza tov uin caq esp cen can jav cym ang pal flo'),E8=L('iza ind tov uin cen jav cym ang ben flo'),E13=L('chi bel uin cen'),LE=L('nar iza tov uin ram jir can ang pal bal bul mat');
+/* f: frecuencia [punta],[valle]. r: paradas + ventanas V=lun-vie, S=sáb, D=dom/feriado */
+const r=(s,V,S,D)=>({s,V:V||[],S:S||[],D:D||[]}),w=(a,b)=>[[a,b]];
+const SV=[
+{k:'A',n:'Ruta A',f:[3,5,8,15],r:[r(A,w(300,1380),w(300,1380),w(300,1320)),r(R(A),w(335,1380),w(335,1380),w(335,1320))]},
+{k:'B',n:'Ruta B',f:[3,5,10,15],r:[B,R(B)].map(s=>r(s,w(600,1380),w(300,1380),w(300,1320)))},
+{k:'C',n:'Ruta C',f:[5,10,8,15],sup:1,r:[C,R(C)].map(s=>r(s,w(300,1380),w(300,1380),w(300,1320)))},
+{k:'D',n:'Ruta D',f:[4,7,4,7],r:[r(D,w(300,630)),r(R(D),w(335,660))]},
+{k:'1',n:'Expreso 1',f:[5,8,5,8],r:[r(E1,w(330,1260),w(390,1260),w(390,1260)),r(R(E1).filter(x=>x!=='jul'),w(300,1260),w(360,1260),w(360,1260))]},
+{k:'2',n:'Expreso 2',f:[10,15,10,15],r:[r(L('nar can jav pal jul'),w(300,540),w(360,540)),r(L('pal jav can nar'),w(1020,1260),w(750,930))]},
+{k:'3',n:'Expreso 3',f:[10,15,10,15],r:[r(L('ben ang nar'),w(1020,1260),w(750,930))]},
+{k:'5',n:'Expreso 5',f:[10,15,10,15],sup:1,r:[E5,R(E5)].map(s=>r(s,w(540,1020),w(315,1220)))},
+{k:'6',n:'Expreso 6',f:[10,15,10,15],r:[r(L('iza ind cen jav cym ang ben'),w(330,600))]},
+{k:'7',n:'Expreso 7',f:[10,15,10,15],r:[r(L('tov cen jav cym ang'),w(330,540))]},
+{k:'8',n:'Expreso 8',f:[10,15,10,15],r:[r(E8,w(1020,1220)),r(R(E8),w(1020,1260))]},
+{k:'9',n:'Expreso 9',f:[10,15,10,15],r:[r(L('uin caq can cym ang ben'),w(330,540)),r(L('flo ben ang cym jav cen esp caq uin'),w(330,540))]},
+{k:'10',n:'Expreso 10',f:[10,15,10,15],r:[r(L('nar caq ram tac jir col cen'),w(360,540))]},
+{k:'11',n:'Expreso 11',f:[10,15,10,15],r:[r(L('inc bel ago veg uni pac cen'),w(300,600)),r(L('cen nar uni veg ago bel inc'),w(345,600))]},
+{k:'12',n:'Expreso 12',f:[10,15,10,15],r:[r(L('cen est jav cym ang ben'),w(345,600))]},
+{k:'13',n:'Expreso 13',f:[10,15,10,15],r:[r(E13,w(300,600)),r(L('cen inc chi'),w(350,600))]},
+{k:'SX',n:'Súper Expreso',f:[5,8,5,8],r:[r(L('nar cym ara ang ben jul'),w(330,540),w(360,540)),r(L('ara nar'),w(1020,1260))]},
+{k:'SXN',n:'Súper Expreso Norte',f:[8,12,8,12],r:[r(L('nar dos qui esp cen'),[[300,600],[990,1230]]),r(L('ago veg uni nar dos qui esp cen'),w(360,510)),r(L('cen esp qui dos nar'),[[330,600],[1020,1260]])]},
+{k:'L',n:'Lechucero',f:[30,35,30,35],le:1,r:[LE,R(LE)].map(s=>r(s))}];
+const HOL=new Set('2027-01-01 2027-03-25 2027-03-26 2027-05-01 2027-06-07 2027-06-29 2027-07-23 2027-07-28 2027-07-29 2027-08-06 2027-08-30 2027-10-08 2027-11-01 2027-12-08 2027-12-09 2027-12-25 2026-12-25'.split(' '));
+const lima=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'}));
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const day=(s,o=0)=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+o)};
+const typ=d=>HOL.has(iso(d))||d.getDay()===0?'D':d.getDay()===6?'S':'V';
+const wins=(sv,run,d)=>{const k=iso(d);
+  if(sv.le)return d.getDay()===5||d.getDay()===6?[[1410,1680]]:[];
+  if(k==='2026-12-25'){if('ABC'.includes(sv.k))return[[300,1320]];if(sv.k==='1')return[[390,1260]];if(sv.k==='5')return[[360,1260]];return[]}
+  let x=run[typ(d)];
+  if(k==='2026-12-24'&&['SX','SXN','2','3'].includes(sv.k))x=x.filter(a=>a[1]>720).map(a=>[720,a[1]]);
+  return x};
+const hhmm=t=>{t=((Math.round(t)%1440)+1440)%1440;const h=Math.floor(t/60);return(h%12||12)+':'+p2(t%60)+(h<12?' a. m.':' p. m.')};
+const ride=(s,i,j)=>{let t=0;for(let q=i;q<j;q++){const a=P[s[q]],b=P[s[q+1]],lo=Math.min(a,b),hi=Math.max(a,b);const sk=ST.filter(x=>x[2]>lo&&x[2]<hi&&x[3]!=='U').length;t+=Math.max(2,hi-lo-.6*sk)}return t};
+const CTX={};
+const abs=(sv,run)=>{const c=CTX.c||(CTX.c=new Map());if(c.has(run))return c.get(run);const o=[];for(let q=-1;q<3;q++)wins(sv,run,day(CTX.d,q)).forEach(a=>o.push([a[0]+q*1440,a[1]+q*1440]));c.set(run,o);return o};
+const freq=(sv,t)=>{const d=day(CTX.d,Math.floor(t/1440)),m=((t%1440)+1440)%1440,pk=typ(d)==='V'&&((m>=360&&m<540)||(m>=1020&&m<1200));return pk?sv.f.slice(0,2):sv.f.slice(2)};
+/* un tramo: lo/mid/hi = hora de llegada a la parada en el mejor caso, normal y peor caso */
+const leg=(sv,run,i,j,T)=>{const off=i?ride(run.s,0,i):0;for(const[a,b]of abs(sv,run)){if(T.mid>b+off)continue;const o=a+off;if(o>T.mid)return null;
+  const f=freq(sv,T.mid),go=t=>Math.max(t,o),rd=ride(run.s,i,j);
+  return{sv,run,i,j,f,end:b,rd,risk:T.hi>b||T.mid+f[1]>b,out:{lo:go(T.lo)+1+rd*.9,mid:go(T.mid)+(f[0]+f[1])/4+rd,hi:go(T.hi)+f[1]+rd*1.15}}}return null};
+const plan=(a,b,t)=>{const T0={lo:t,mid:t,hi:t},best=new Map(),dir=Math.sign(P[b]-P[a]);
+  const put=(legs,ex=0)=>{const k=legs.map(l=>l.sv.k).join('+'),m=legs.at(-1).out.mid+ex;if(!best.has(k)||best.get(k).m>m)best.set(k,{k,legs,m,out:legs.at(-1).out,risk:legs.some(l=>l.risk)})};
+  for(const pass of[0,1]){for(const s1 of SV)for(const r1 of s1.r){const i=r1.s.indexOf(a);if(i<0)continue;const j=r1.s.indexOf(b);
+    if(j>i){const l=leg(s1,r1,i,j,T0);if(l)put([l]);continue}
+    for(let x=i+1;x<r1.s.length;x++){const l1=leg(s1,r1,i,x,T0);if(!l1)break;const X=r1.s[x];
+      for(const s2 of SV)for(const r2 of s2.r){if(s2===s1)continue;const u=r2.s.indexOf(X),v=r2.s.indexOf(b);if(u<0||v<=u)continue;
+        const ov=Math.max(Math.min(P[a],P[b])-P[X],P[X]-Math.max(P[a],P[b]));if(pass?ov>13:(Math.sign(P[X]-P[a])!==dir||Math.sign(P[b]-P[X])!==dir))continue;
+        const l2=leg(s2,r2,u,v,{lo:l1.out.lo+1,mid:l1.out.mid+2,hi:l1.out.hi+3});if(l2)put([l1,l2],X==='cen'?0:.5)}}}
+    if(best.size)break}
+  return[...best.values()].sort((x,y)=>(x.risk-y.risk)*6+x.m-y.m).slice(0,5)};
+const also=(l,t)=>SV.filter(s=>s!==l.sv&&s.r.some(q=>{const i=q.s.indexOf(l.run.s[l.i]),j=q.s.indexOf(l.run.s[l.j]);if(i<0||j<=i)return false;const g=leg(s,q,i,j,{lo:t,mid:t,hi:t});return g&&g.rd<l.rd+6})).map(s=>s.n);
+
+/* estado */
+const KEY='salgoya.v1';let S={fr:'bel',to:'est',ar:false,ad:'',at:'08:00'},sel='',rows=[],db=null,col='',openRow='';
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+if(!N[S.fr])S.fr='bel';if(!N[S.to])S.to='est';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+$('fr').innerHTML=$('to').innerHTML=[['Norte','N'],['Centro, por Tacna','A'],['Centro, por Alfonso Ugarte','U'],['Estación Central y sur','S']].map(([g,z])=>`<optgroup label="${g}">${ST.filter(x=>x[3]===z).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup>`).join('');
+const maps=q=>'https://www.google.com/maps/'+q,stq=i=>encodeURIComponent((i==='cen'?'Estación Central':'Estación '+N[i])+' Metropolitano, Lima, Perú');
+const chip=s=>`<span class="sv${s.k.length>1?' l':''}" aria-label="${s.n}">${s.k}</span>`;
+const band=t=>{const m=((t%1440)+1440)%1440;return m<360?'madrugada':m<540?'mañana punta':m<1020?'día':m<1200?'tarde punta':'noche'};
+const done=()=>rows.filter(x=>x.t2),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const short=t=>hhmm(t).replace(/ [ap]\. m\./,'');
+const same=ps=>ps.find(x=>x.k===sel)||ps[0];
+const steps=(p,t0)=>'<ol class="trip">'+p.legs.map((l,q)=>{const al=also(l,q?p.legs[q-1].out.mid+2:t0);
+  return`<li>${chip(l.sv)}<div><b>${N[l.run.s[l.i]]}</b><span>${((q?'Aquí cambias a ':'Toma ')+l.sv.n.replace('Ruta','la').replace('Expreso','el Expreso').replace('Súper el','el Súper').replace('Lechucero','el Lechucero')).replace(' a el ',' al ')} hacia ${N[l.run.s.at(-1)]}</span><span>Pasa cada ${l.f[0]} a ${l.f[1]} min${al.length?'. También sirve '+al.slice(0,2).map(x=>x.replace('Ruta ','la ').replace(/^(Exp|Súp|Lech)/,'el $1')).join(' o '):''}</span></div></li>`}).join('')+`<li><span class="dot"></span><div><b>${N[S.to]}</b></div></li></ol>`;
+
+const draw=()=>{const n=lima(),nt=n.getHours()*60+n.getMinutes(),td=iso(n);$('clk').textContent=hhmm(nt);
+  $('fr').value=S.fr;$('to').value=S.to;$('now').setAttribute('aria-pressed',!S.ar);$('lat').setAttribute('aria-pressed',!!S.ar);$('cust').hidden=!S.ar;
+  if(!S.ad||S.ad<td){S.ad=iso(day(td,1))}
+  const dh=[0,1,2,3,4,5,6].map(q=>{const d=day(td,q);return`<option value="${iso(d)}">${q===0?'Hoy':q===1?'Mañana':d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric'})}</option>`}).join('');
+  if($('dy').dataset.h!==dh){$('dy').innerHTML=dh;$('dy').dataset.h=dh}$('dy').value=S.ad;if(document.activeElement!==$('tm'))$('tm').value=S.at;
+  
+  CTX.d=S.ar?S.ad:td;CTX.c=null;
+  $('gS').href=maps('dir/?api=1&destination='+stq(S.fr)+'&travelmode=transit');
+  $('gD').href=maps('dir/?api=1&origin='+stq(S.fr)+'&destination='+stq(S.to)+'&travelmode=transit');
+  const g=GEO.reduce((x,y)=>Math.abs(y[0]-P[S.fr])<Math.abs(x[0]-P[S.fr])?y:x);
+  $('gT').href=maps('@?api=1&map_action=map&center='+encodeURIComponent(g[1])+'&zoom=14&layer=traffic');
+  let h='',ps=[],p=null,t0=nt;
+  if(S.fr===S.to)h='<h2>¿A dónde vas?</h2><p class="eta">Elige dos estaciones distintas.</p>';
+  else if(S.ar){const[a,b]=S.at.split(':').map(Number),T=a*60+b,lo=S.ad===td?nt:T-1440;
+    for(let q=T;q>=Math.max(lo,T-240);q--){const z=plan(S.fr,S.to,q).filter(x=>!x.risk&&x.out.hi<=T);if(z.length){ps=z;t0=q;break}}
+    if(ps.length){p=same(ps);h=`<h2>${hhmm(t0)}</h2><p class="eta">A esa hora debes estar en ${N[S.fr]}.</p><p class="sub">Llegarías a las ${hhmm(p.out.mid)}, y en el peor caso a las ${short(p.out.hi)}.</p>`}
+    else{const z=S.ad===td&&T>=nt?plan(S.fr,S.to,nt):[];if(z.length){ps=z;t0=nt;p=same(ps);h=`<h2>Vas justo</h2><p class="eta">Si subes ya, llegas a las ${hhmm(p.out.mid)} aprox.</p><p class="sub">No es seguro que llegues antes de las ${hhmm(T)}</p>`}
+      else h=`<h2>No se puede</h2><p class="eta">${S.ad===td&&T<nt?'Esa hora ya pasó.':'No hay bus que llegue a esa hora.'}</p><p class="sub">Prueba con una hora más tarde.</p>`}}
+  else{ps=plan(S.fr,S.to,nt);const part=!ps.length&&(P[S.fr]-66)*(P[S.to]-66)<0?plan(S.fr,'cen',nt)[0]:null;let nx=false;
+    if(!ps.length)for(let q=nt+1;q<nt+2160;q++){ps=plan(S.fr,S.to,q);if(ps.length){t0=q;nx=true;break}}
+    if(!ps.length)h='<h2>No hay ruta</h2><p class="eta">Prueba con otra estación cercana.</p>';
+    else{p=same(ps);const rk=p.legs.find(l=>l.risk),mn=Math.min(...p.legs.map(l=>l.end))-nt,mine=done().filter(x=>x.fr===S.fr&&x.to===S.to&&band(x.m)===band(nt));
+      if(nx){const ho=Math.floor(t0/1440);h=`<h2>${part?'Solo a medias':'No, espera'}</h2><p class="eta">${part?`Hoy solo llegas hasta Estación Central, a las ${hhmm(part.out.mid)} aprox.`:`El próximo bus es a las ${hhmm(t0)}${ho===1?' de mañana':ho>1?' de pasado mañana':''}${ho?'.':''}`}</p>${part?`<p class="sub">El viaje completo vuelve a las ${hhmm(t0)}${ho?' de mañana.':''}</p>`:''}`}
+      else{const eta=mine.length>=3?nt+avg(mine.map(x=>(x.t2-x.t0)/6e4)):p.out.mid;
+        h=`<h2>${rk?'Sí, pero corre':mn<75?'Sí, apúrate':'Sí, hay bus'}</h2><p class="eta">Llegas a las ${hhmm(eta)}${mine.length>=3?'':' aprox.'}</p><p class="sub">${rk?`Puedes perder ${rk.sv.n==='Lechucero'?'el Lechucero':rk.sv.n.startsWith('Ruta')?'la '+rk.sv.k:'el '+rk.sv.n}: el último sale a las ${hhmm(rk.end)}`:mine.length>=3?`Según tus ${mine.length} viajes a esta hora.`:`Puede ser entre ${short(p.out.lo)} y ${short(p.out.hi)}, según la espera.`}</p>`}}}
+  if(p)h+=steps(p,t0);
+  if($('ans').dataset.h!==h){$('ans').innerHTML=h;$('ans').dataset.h=h}
+  $('altl').innerHTML=ps.map(x=>`<button data-k="${x.k}" aria-pressed="${x===p}"><b>${x.legs.map(l=>l.sv.n).join(' + ')}</b><span class="t">${hhmm(x.out.mid)}</span><span class="mut">${x.legs.length>1?'Cambio en '+N[x.legs[1].run.s[x.legs[1].i]]:'Directo, sin cambio'}</span></button>`).join('');
+  drawLine(p)};
+const drawLine=p=>{const on=new Set();if(p)p.legs.forEach(l=>{const a=l.run.s,x=P[a[l.i]],y=P[a[l.j]],u=a.some(z=>'dos qui esp'.includes(z)),v=a.some(z=>'ram tac jir col'.includes(z));ST.forEach(q=>{if(q[2]>=Math.min(x,y)&&q[2]<=Math.max(x,y)&&!(q[3]==='U'&&!u)&&!(q[3]==='A'&&!v))on.add(q[0])})});
+  let z='';$('line').innerHTML=ST.map(([i,n,,g])=>{const ks=SV.filter(s=>s.r.some(q=>q.s.includes(i))).map(s=>s.k).join(' · ');let hd='';if(g!==z){if(g==='A')hd='<p class="br">Centro, por Tacna (A y C)</p>';if(g==='U')hd='<p class="br">Centro, por Alfonso Ugarte (B y D)</p>';if(g==='S')hd='<p class="br">Se juntan otra vez</p>';z=g}
+    return hd+`<button class="row${on.has(i)?' on':''}${i===S.fr||i===S.to?' end':''}" data-s="${i}" aria-expanded="${openRow===i}"><i></i><span><b>${n}</b><span>${ks}</span></span></button>${openRow===i?`<div class="set"><button class="txt" data-f="${i}">Salgo de aquí</button><button class="txt" data-t="${i}">Voy aquí</button></div>`:''}`}).join('')};
+
+/* registro de viajes */
+const cur=()=>rows.find(x=>!x.t2&&Date.now()-x.t0<144e5);
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1e3)),h=Math.floor(s/3600);return(h?h+':'+p2(Math.floor(s/60)%60):Math.floor(s/60))+':'+p2(s%60)};
+const tick=()=>{const c=cur(),e=$('rt');if(c&&e)e.textContent=mmss(Date.now()-(c.t1||c.t0))};
+const drawReg=()=>{const c=cur();$('reg').className=c?'':'off';$('rl').hidden=!c;$('ru').hidden=!c;
+  $('rl').innerHTML=c?(c.t1?'En el bus':'Esperando')+'<span id="rt"></span>':'';$('rb').textContent=!c?'Llegué a la estación':c.t1?'Ya bajé':'Ya subí';
+  const q=done().sort((a,b)=>b.t0-a.t0),m=q.filter(x=>x.fr===S.fr&&x.to===S.to);
+  $('st').innerHTML=m.length?`<div><b>${m.length}</b>viajes así</div><div><b>${Math.round(avg(m.map(x=>(x.t1-x.t0)/6e4)))} min</b>de espera</div><div><b>${Math.round(avg(m.map(x=>(x.t2-x.t0)/6e4)))} min</b>en total</div>`:'';$('st').hidden=!m.length;
+  $('hist').innerHTML=q.slice(0,10).map(x=>{const d=new Date(x.t0);return`<li><span><b>${esc(N[x.fr]||'')} a ${esc(N[x.to]||'')}</b><br>${d.toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})}, ${hhmm(d.getHours()*60+d.getMinutes())} · esperaste ${Math.round((x.t1-x.t0)/6e4)} min · viajaste ${Math.round((x.t2-x.t1)/6e4)} min</span><button class="txt" data-del="${esc(x.id)}">Borrar</button></li>`}).join('');
+  $('cp').hidden=!q.length;$('mt').hidden=q.length>2;tick()};
+const LR=KEY+'.rows',loc=()=>{try{localStorage.setItem(LR,JSON.stringify(rows))}catch{}};
+const note=m=>$('sv').textContent=m;
+let chain=Promise.resolve(),ready=false;
+const push=x=>{loc();if(!ready)return;chain=chain.then(async()=>{const{p,...o}=x;await db.doc(col+'/'+x.id).set(o);x.p=0;loc()}).catch(()=>note('No se pudo guardar en tu cuenta. Tus viajes quedan en este celular.'))};
+try{rows=JSON.parse(localStorage.getItem(LR)||'[]')}catch{}
+if(!Array.isArray(rows))rows=[];
+$('rb').onclick=()=>{let c=cur();const n=Date.now();if(!c){const l=lima();c={id:'v'+n,fr:S.fr,to:S.to,t0:n,t1:0,t2:0,m:l.getHours()*60+l.getMinutes(),p:1};rows.push(c)}else if(!c.t1)c.t1=n;else c.t2=n;c.p=1;push(c);drawReg();draw()};
+const drop=id=>{rows=rows.filter(x=>x.id!==id);loc();if(ready)chain=chain.then(()=>db.doc(col+'/'+id).delete()).catch(()=>{});drawReg();draw()};
+$('ru').onclick=()=>{const c=cur();if(!c)return;if(c.t1){c.t1=0;c.p=1;push(c);drawReg()}else drop(c.id)};
+$('hist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.y)drop(b.dataset.del);else{b.dataset.y=1;b.textContent='¿Seguro?'}};
+$('cp').onclick=async()=>{const t='fecha\tsalida\tllegada\tespera_min\tviaje_min\n'+done().map(x=>[new Date(x.t0).toLocaleString('es-PE'),N[x.fr],N[x.to],((x.t1-x.t0)/6e4).toFixed(1),((x.t2-x.t1)/6e4).toFixed(1)].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('cp').textContent='Copiado, pégalo en Excel'}catch{$('cp').textContent='No se pudo copiar'}setTimeout(()=>$('cp').textContent='Copiar para Excel',2500)};
+
+/* eventos */
+const pick=()=>{sel='';save();draw();drawReg()};
+$('fr').onchange=e=>{S.fr=e.target.value;pick()};$('to').onchange=e=>{S.to=e.target.value;pick()};
+$('swap').onclick=()=>{[S.fr,S.to]=[S.to,S.fr];pick()};
+$('now').onclick=()=>{S.ar=false;pick()};$('lat').onclick=()=>{S.ar=true;pick()};
+$('dy').onchange=e=>{S.ad=e.target.value;pick()};$('tm').onchange=e=>{if(e.target.value){S.at=e.target.value;pick()}};
+$('altl').onclick=e=>{const b=e.target.closest('[data-k]');if(b){sel=b.dataset.k;draw();$('dA').open=false;scrollTo({top:0})}};
+$('line').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;if(x.s){openRow=openRow===x.s?'':x.s;draw()}else{if(x.f)S.fr=x.f;if(x.t)S.to=x.t;openRow='';pick();scrollTo({top:0})}};
+draw();drawReg();setInterval(tick,1000);setInterval(()=>{if(!document.hidden&&!openRow)draw()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();drawReg()}});
+const DATA={"f":[{"k":"AN-17","n":"Antúnez de Mayolo","t":"Naranjal","d":[{"to":"Antúnez de Mayolo","s":[["Naranjal",0,0],["Galeano",1027,0],["Las Palmeras",1570,0],["Amarantos",1892,0],["Telefónica",2134,1],["Plaza Vea",2705,0],["Mercado Covida",3243,0],["Universitaria",3992,0],["San Francisco",4695,0],["12 de Octubre",5152,0],["Puente Camote",6261,0],["Alcides Vigo",6795,0],["Coopip",7212,0],["Nísperos",7458,0]],"p":[[161,336],[-671,472],[-1346,407],[-1321,502],[-1357,723],[-1262,1360],[-1260,1414],[-1277,1484],[-1310,1532],[-1365,1573],[-1417,1590],[-2663,1773],[-2885,1818],[-2927,1816],[-3005,1755],[-3038,1740],[-3162,1631],[-3207,1601],[-3531,1405],[-3924,1182],[-3930,1192],[-3775,1282],[-3800,1330],[-3891,1279],[-3918,1324],[-4081,1231],[-4042,1143],[-4037,1113],[-4053,1110],[-4062,1157],[-4078,1193],[-4320,1614],[-4011,2173]],"L":7458,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["Nísperos",0,0],["Coopip",246,0],["Santa Rosa",613,0],["Puente Camote",1170,0],["12 de Octubre",1600,0],["San Francisco",2261,0],["Río Santa",2829,0],["Telefónica",3280,1],["Mercado Covida",3730,0],["Plaza Vea",4278,0],["Acacias",4848,0],["Amarantos",5110,0],["Las Palmeras",5423,0],["Galeano",5878,0],["Naranjal",7093,0]],"p":[[-3999,2167],[-4303,1614],[-4063,1199],[-4042,1143],[-3600,1202],[-3609,1257],[-3639,1337],[-3639,1361],[-3168,1640],[-2916,1846],[-2721,1799],[-1409,1606],[-1362,1593],[-1312,1561],[-1268,1503],[-1242,1426],[-1245,1349],[-1336,718],[-1306,505],[-1309,479],[-1286,443],[-1263,434],[-727,485],[-647,483],[-483,450],[127,359],[199,342],[195,328],[228,319],[200,222]],"L":7093,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-07","n":"Belaunde","t":"Naranjal","d":[{"to":"Belaunde","s":[["Naranjal",0,0],["La Merced",1851,0],["Politécnico",2407,0],["Correo",3119,0],["Colegio Israel",3956,1],["Banco de la Nación",4794,1],["Cipreses",5631,0],["San Martín",5940,0],["1 de Mayo",6204,0],["Larco Herrera",6481,0],["San Pablo",6737,0],["Huáscar",6973,0],["3 de Octubre",7138,0]],"p":[[118,175],[135,280],[149,286],[158,275],[139,230],[96,48],[106,-20],[80,-91],[55,-195],[50,-275],[63,-365],[38,-421],[33,-587],[54,-600],[9,-814],[81,-824],[239,-743],[257,-812],[270,-927],[281,-927],[273,-1199],[284,-1251],[444,-1527],[436,-1532],[928,-2999],[938,-2995],[972,-3098],[998,-3148],[1139,-3280],[1167,-3333],[1170,-3392],[1162,-3434],[1155,-3462],[1145,-3459],[1030,-3912],[1025,-4040],[1043,-4175],[1049,-4330],[1063,-4308],[1276,-4294],[1277,-4307],[1276,-4294],[1293,-4296],[1336,-4313],[1418,-4398],[1437,-4404],[2697,-4088]],"L":7145,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["3 de Octubre",98,0],["Talara",228,1],["Carabayllo",358,0],["San Pablo",610,0],["Larco Herrera",866,0],["1 de Mayo",1166,0],["San Martín",1430,0],["Cipreses",1766,0],["Belaunde",1963,0],["Banco de la Nación",2516,0],["Puno",3536,0],["Correo",4209,0],["Politécnico",4920,0],["La Merced",5492,0],["Naranjal",6981,0]],"p":[[2697,-4088],[2666,-3996],[2509,-4035],[2537,-4128],[2462,-4147],[2465,-4155],[1953,-4288],[1949,-4276],[1953,-4288],[1446,-4418],[1425,-4417],[1410,-4406],[1386,-4379],[1387,-4366],[1345,-4320],[1341,-4332],[1311,-4311],[1277,-4307],[1067,-4319],[1067,-4307],[1058,-4310],[1057,-4203],[1034,-4025],[1036,-3953],[1052,-3866],[1162,-3434],[1170,-3392],[1167,-3333],[1139,-3280],[998,-3148],[972,-3098],[938,-2995],[928,-2999],[436,-1532],[444,-1527],[436,-1532],[273,-1255],[261,-1200],[270,-927],[248,-775],[208,-667],[47,-393],[63,-365],[54,-326],[51,-233],[110,-247],[169,-10],[114,4],[83,-11],[67,3],[88,47],[118,175]],"L":6981,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-14","n":"Bertello","t":"Naranjal","d":[{"to":"Bertello","s":[["Naranjal",0,0],["Unger",997,0],["Hospital Los Olivos",1378,0],["Marcará",1970,0],["Las Palmeras",2317,0],["Universitaria",2814,0],["Huandoy",3398,1],["Portales de Naranjal",3982,1],["Santo Domingo",4566,0],["Jardines de Naranjal",5252,0],["Los Alisos",5565,0],["Los Olivos",5944,0],["Izaguirre",6770,0],["Dominicos",7060,0],["Pacasmayo",7583,0],["Bertello",7961,0],["Los Pinos",8006,1]],"p":[[108,131],[132,231],[134,277],[145,286],[158,275],[139,230],[96,48],[106,-20],[80,-91],[51,-233],[54,-326],[63,-365],[53,-382],[39,-388],[-539,-297],[-567,-305],[-616,-351],[-669,-359],[-716,-338],[-756,-276],[-778,-262],[-1333,-175],[-1470,-156],[-1523,-156],[-1942,-245],[-2679,-417],[-2743,-439],[-2828,-490],[-2954,-610],[-2978,-650],[-2983,-708],[-2998,-731],[-3022,-745],[-3050,-744],[-3076,-726],[-3088,-685],[-3100,-669],[-3175,-599],[-3469,-348],[-4595,682],[-5015,1052],[-5150,1191],[-5757,1862]],"L":8006,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["Los Pinos",0,1],["Bertello",77,0],["Pacasmayo",455,0],["Dominicos",977,0],["Izaguirre",1265,0],["Los Olivos",2093,0],["Los Alisos",2471,0],["Jardines de Naranjal",2783,0],["Santo Domingo",3467,0],["Portales de Naranjal",3944,0],["Huandoy",4298,0],["Universitaria",5058,0],["Las Palmeras",5559,0],["Marcará",5907,0],["Hospital Los Olivos",6499,0],["Unger",6880,0],["Naranjal",7453,0]],"p":[[-5757,1862],[-5747,1883],[-5725,1860],[-5130,1198],[-5022,1089],[-4565,689],[-3548,-237],[-3263,-483],[-3102,-609],[-3036,-639],[-2975,-607],[-2813,-464],[-2707,-412],[-2092,-266],[-1612,-157],[-1524,-143],[-1442,-145],[-779,-247],[-742,-237],[-693,-192],[-645,-185],[-603,-202],[-560,-266],[-522,-286],[-29,-360],[-6,-351],[59,-75],[58,-8],[88,47],[108,131]],"L":7453,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-09","n":"Carabayllo","t":"Chimpu Ocllo","d":[{"to":"Carabayllo","s":[["Chimpu Ocllo",0,0],["La Flor",1405,0],["Caudivilla",1603,0],["Manco Cápac",2117,0],["José Pardo",2501,0],["Villa Esperanza",2795,0],["Ciro Alegría",3364,0],["La Cumbre",3836,0],["Augusto B. Leguía",4164,0],["Plaza El Progreso",4316,1],["Lenin",4467,1],["Santos Chocano",4618,1],["Tokio",4770,1]],"p":[[2487,-9242],[2561,-9336],[2604,-9352],[2655,-9345],[3153,-8924],[3192,-8913],[3221,-8926],[3238,-8947],[3392,-9518],[3474,-9696],[3605,-9897],[3650,-9950],[3735,-10040],[3921,-10197],[3954,-10231],[3982,-10278],[4000,-10336],[4005,-10400],[3955,-10704],[3969,-10782],[3998,-10838],[4032,-10879],[4074,-10910],[4292,-11013],[4379,-11066],[4583,-11279],[4636,-11357],[4745,-11597],[4837,-11768],[5151,-11589]],"L":4770,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Chimpu Ocllo","s":[["Tokio",1045,0],["Jorge Chávez",1609,0],["Lenin",1910,1],["Plaza El Progreso",2211,0],["Túpac Amaru",2577,0],["Augusto B. Leguía",2833,0],["La Cumbre",3156,0],["Ciro Alegría",3623,0],["Cedros",3916,1],["Villa Esperanza",4209,0],["José Pardo",4494,0],["Manco Cápac",4876,0],["Caudivilla",5530,0],["La Flor",6085,1],["Chimpu Ocllo",6815,0]],"p":[[5249,-11533],[5760,-11243],[6145,-11000],[5672,-11298],[4829,-11782],[4732,-11604],[4618,-11351],[4571,-11287],[4412,-11114],[4367,-11074],[4285,-11024],[4067,-10923],[4016,-10883],[3976,-10829],[3951,-10768],[3943,-10688],[3992,-10376],[3973,-10290],[3925,-10219],[3700,-10025],[3600,-9910],[3494,-9976],[3348,-9996],[3282,-9929],[3164,-9789],[3057,-9931],[2999,-9975],[2886,-10040],[2672,-9645],[2515,-9447],[2442,-9268]],"L":6815,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-04","n":"Collique","t":"Los Incas","d":[{"to":"Collique","s":[["Los Incas",0,0],["Fe y Alegría",895,0],["Sánchez Cerro",1681,0],["Julio C. Tello",2166,1],["Cerro de Pasco",2652,0],["Ramón Castilla",3012,0],["Andahuaylas",3535,0],["Piura",3901,0],["Francisco de Zela",4365,0],["Río Seco",5049,0]],"p":[[1326,-7147],[1331,-7156],[1597,-7017],[2046,-6935],[2084,-7056],[2243,-6989],[2353,-6978],[2415,-6985],[2449,-7001],[2576,-7138],[2658,-7180],[3206,-7174],[3346,-7258],[3940,-7392],[4284,-7406],[4488,-7376],[4851,-7354],[5485,-7348],[5727,-7456],[5771,-7469],[6080,-7467]],"L":5049,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Los Incas","s":[["Río Seco",627,0],["Francisco de Zela",1176,1],["Piura",1725,0],["Alcides Carrión",2167,0],["Ramón Castilla",2614,0],["Arica",3030,0],["Julio C. Tello",3488,1],["Sánchez Cerro",3945,0],["Fe y Alegría",4736,0],["Los Incas",5657,0]],"p":[[5428,-7349],[5496,-7351],[5771,-7469],[6030,-7468],[5898,-7482],[5755,-7478],[5479,-7359],[4905,-7362],[4489,-7385],[4284,-7414],[3938,-7401],[3354,-7269],[3212,-7183],[2653,-7190],[2569,-7144],[2446,-7010],[2411,-6994],[2349,-6988],[2245,-6997],[2074,-7066],[2036,-6950],[1600,-7033],[1312,-7185],[1300,-7164]],"L":5657,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-19","n":"Izaguirre","t":"Naranjal","d":[{"to":"Izaguirre","s":[["Naranjal",0,0],["Daniel Fernández",1226,1],["Santos Chocano",2390,0],["Las Palmeras",2696,0],["El Amargón",3087,0],["Estibina",3796,1],["San Francisco",4504,0],["12 de Octubre",5068,0],["Santa Rosa",5376,0]],"p":[[167,349],[199,341],[195,328],[202,326],[123,345],[-671,472],[-829,460],[-830,486],[-625,508],[-598,528],[-579,564],[-509,1003],[-507,1092],[-543,1117],[-1657,1285],[-3398,1196],[-4053,1110],[-4058,1141]],"L":5543,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["Santa Rosa",140,0],["12 de Octubre",667,0],["San Francisco",1206,0],["Universitaria",1728,0],["Estibina",2166,1],["Conococha",2604,0],["Mayolo",2973,0],["Santos Chocano",3352,0],["Ignacio Merino",3647,1],["Plaza Vea",3943,0],["Túpac Amaru",5561,0],["Naranjal",5722,0]],"p":[[-4058,1141],[-4004,1147],[-3623,1370],[-3624,1336],[-3585,1204],[-3379,1226],[-3356,1213],[-1655,1305],[-1279,1247],[-1277,1260],[-1259,1258],[-1261,1244],[-531,1136],[-482,1152],[-438,1150],[-402,1134],[-390,1101],[-444,980],[-473,776],[-457,712],[-474,590],[-481,556],[-520,494],[-531,435],[-532,414],[-511,344],[-542,144],[-308,176],[75,116],[109,274]],"L":5722,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-13","n":"La Ensenada","t":"Naranjal","d":[{"to":"La Ensenada","s":[["Naranjal",0,0],["Hospital Los Olivos",1013,0],["Tres Postes",2720,0],["Universitaria",3268,0],["Santa Elvira",3312,0],["Huandoy",4209,0],["San Martín",4717,1],["Los Rosales",5225,0],["2 de Octubre",5599,0],["Los Portales",6135,0],["Cordialidad",6541,1],["Honradez",6946,0],["Calle 27",7279,0],["Parque Los Portales",7438,0],["Alborada",8265,0],["Rosedal",8650,0],["Comisaría",8963,0],["Palmeras",9336,0],["Conquistadores",9508,0],["Calle 5",9688,0]],"p":[[102,74],[95,40],[106,-20],[70,-125],[51,-233],[52,-297],[63,-365],[53,-382],[42,-387],[-326,-331],[-325,-318],[-326,-331],[-524,-298],[-567,-305],[-570,-254],[-581,-226],[-609,-198],[-631,-188],[-673,-186],[-699,-195],[-727,-219],[-741,-246],[-745,-284],[-736,-312],[-716,-338],[-706,-400],[-733,-570],[-740,-769],[-852,-1490],[-881,-1658],[-892,-1684],[-920,-1717],[-1117,-1828],[-1148,-1832],[-1195,-1822],[-1272,-1778],[-1281,-1804],[-1292,-1797],[-1299,-1806],[-1289,-1814],[-1348,-1901],[-1412,-2298],[-1523,-2281],[-1523,-2273],[-1523,-2281],[-1607,-2270],[-1729,-2288],[-1731,-2278],[-1729,-2288],[-1745,-2293],[-1739,-2347],[-1723,-2338],[-1712,-2435],[-1700,-2562],[-1703,-2678],[-1728,-2832],[-1746,-2828],[-1749,-2842],[-1730,-2846],[-1844,-3571],[-1859,-3565],[-1864,-3598],[-1849,-3603],[-1864,-3714],[-1880,-3711],[-1887,-3758],[-1870,-3760],[-1912,-4033],[-1930,-4030],[-1933,-4046],[-1914,-4049],[-1948,-4285],[-1932,-4392],[-1875,-4501],[-1888,-4512],[-1877,-4526],[-2184,-4757],[-2262,-4796],[-2531,-4886],[-2574,-4870],[-2832,-4629],[-2883,-4611],[-3094,-4674],[-3334,-4833],[-3384,-4838],[-3428,-4806],[-3521,-4890],[-3629,-4758],[-3867,-4951],[-3875,-4948],[-3867,-4951],[-3939,-5115],[-3998,-5276],[-4157,-5210],[-4140,-5172],[-4276,-5115]],"L":9877,"w":[[[345,495],[1020,1260]],[[345,495],[1020,1260]],[]]},{"to":"Naranjal","s":[["Calle 5",136,0],["23 de Agosto",387,1],["Botica",636,1],["El Rosedal",886,0],["Las Granadas",1280,0],["Alborada",1560,0],["Parque Los Portales",2387,0],["Calle 2",2563,0],["Honradez",2901,0],["Los Próceres",3127,0],["Los Portales",3726,0],["2 de Octubre",4291,0],["Los Rosales",4665,0],["San Martín",5141,1],["Central",5616,0],["Santa Elvira",5975,0],["Universitaria",6538,0],["Tres Postes",7763,0],["Marañón",8323,0],["Hospital Los Olivos",9220,0],["Naranjal",10852,0]],"p":[[-4276,-5115],[-4282,-5139],[-4259,-5165],[-4006,-5274],[-3882,-4956],[-3723,-4822],[-3626,-4940],[-3521,-4890],[-3428,-4806],[-3384,-4838],[-3334,-4833],[-3094,-4674],[-2849,-4604],[-2540,-4887],[-2534,-4875],[-2427,-4837],[-2421,-4849],[-2366,-4831],[-2372,-4817],[-2274,-4782],[-2194,-4743],[-1888,-4512],[-1877,-4526],[-1863,-4514],[-1875,-4501],[-1888,-4512],[-1935,-4431],[-1960,-4346],[-1964,-4264],[-1957,-4217],[-1941,-4219],[-1914,-4049],[-1912,-4033],[-1930,-4030],[-1887,-3758],[-1870,-3760],[-1864,-3714],[-1880,-3711],[-1864,-3598],[-1849,-3603],[-1845,-3579],[-1861,-3574],[-1848,-3476],[-1800,-3174],[-1790,-3176],[-1800,-3174],[-1749,-2842],[-1730,-2846],[-1728,-2832],[-1746,-2828],[-1717,-2600],[-1739,-2347],[-1723,-2338],[-1731,-2278],[-1613,-2257],[-1421,-2285],[-1364,-1900],[-1354,-1873],[-1299,-1806],[-1289,-1814],[-1281,-1804],[-1260,-1813],[-1165,-1872],[-1083,-1906],[-855,-1946],[-820,-1959],[-801,-1972],[-783,-2003],[-781,-2032],[-791,-2058],[-826,-2084],[-854,-2085],[-880,-2076],[-905,-2045],[-917,-1986],[-728,-777],[-664,-544],[-635,-379],[-580,-317],[-569,-286],[-570,-254],[-550,-276],[-522,-286],[-293,-324],[-295,-336],[9,-385],[39,-388],[53,-382],[63,-365],[54,-326],[51,-233],[110,-247],[169,-10],[114,4],[83,-11],[66,8],[88,47],[132,231],[134,277],[141,286],[155,282],[102,74]],"L":10852,"w":[[[300,540],[1080,1290]],[[300,540],[1080,1290]],[]]}]},{"k":"AN-15","n":"Los Alisos","t":"Naranjal","d":[{"to":"Los Alisos","s":[["Naranjal",0,0],["Maracuyá",281,0],["Galeano",1021,0],["Las Palmeras",1483,0],["El Naranjal",1889,0],["Universitaria",2255,0],["Girasoles",2666,0],["Huandoy",3005,0],["Las Malvas",3464,0],["Avenida C",3931,0]],"p":[[142,341],[-685,472],[-1254,420],[-1346,407],[-1346,401],[-1549,381],[-1624,375],[-1608,385],[-2064,346],[-2801,273],[-2918,271],[-3773,191],[-3774,206]],"L":4010,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["Avenida C",63,0],["El Rosario",434,0],["Huandoy",990,0],["Avenida A",1292,0],["Universitaria",1740,0],["El Naranjal",2105,0],["Las Palmeras",2468,0],["Galeano",2932,0],["Maracuyá",3676,0],["Naranjal",4717,0]],"p":[[-3774,206],[-2922,288],[-2741,291],[-2096,353],[-1991,370],[-675,486],[-483,450],[127,359],[199,342],[108,-13],[51,-1],[111,287]],"L":4717,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-16","n":"Los Olivos","t":"Naranjal","d":[{"to":"Los Olivos","s":[["Naranjal",0,0],["Jade",2991,0],["Calle 9",3271,0],["Calle 3",3624,1],["Avenida B",3977,0],["Santa Rosa",4408,0],["Calle 2",4908,0]],"p":[[177,347],[199,341],[195,328],[202,326],[123,345],[-671,472],[-1254,420],[-1326,409],[-1327,402],[-2016,348],[-2029,434],[-2050,502],[-2294,948],[-4269,421]],"L":5006,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["Canta",33,0],["Santa Rosa",598,0],["Avenida B",1029,0],["Kodak",1437,0],["Calle 9",1735,0],["Jade",2015,0],["Naranjal",5083,0]],"p":[[-4269,421],[-2872,791],[-2303,945],[-2269,960],[-2032,518],[-2005,441],[-1991,370],[-675,486],[-483,450],[127,359],[199,342],[195,328],[228,319],[200,222]],"L":5083,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-08","n":"Milagro de Jesús","t":"Naranjal","d":[{"to":"Milagro de Jesús","s":[["Naranjal",0,0],["Politécnico",2270,0],["Cueto Fernandini",2627,0],["Santa Rosa",4324,0],["Banco de la Nación",4668,0],["Belaunde",5262,0],["Mercado Chacra Cerro",5791,0],["La Pascana",6229,0],["Cáceres (Jamaica)",6783,0],["Miguel Grau (Velasco)",7367,0],["Francisco Bolognesi",7876,0],["Fe y Alegría",8337,0],["José Olaya",8796,0],["Sánchez Cerro",9123,0],["Huascarán",9424,0],["Julio C. Tello",9705,1],["Cañete",9987,0],["Santa Rosa (Cañete)",10837,0],["San Pedro",11380,1]],"p":[[120,149],[96,45],[106,-20],[80,-91],[55,-195],[50,-275],[63,-365],[38,-421],[33,-587],[54,-600],[9,-814],[68,-825],[98,-818],[239,-743],[226,-705],[212,-697],[229,-748],[239,-743],[262,-843],[270,-927],[281,-927],[273,-1199],[284,-1251],[444,-1527],[436,-1532],[444,-1548],[453,-1543],[466,-1574],[938,-2995],[928,-2999],[962,-3102],[1002,-3167],[1119,-3274],[1155,-3331],[1158,-3403],[1030,-3912],[1025,-3961],[1025,-4040],[1046,-4219],[1051,-4368],[1049,-4349],[1059,-4330],[1072,-4481],[1109,-4598],[1138,-4655],[1450,-5111],[1437,-5118],[1674,-5407],[1752,-5562],[1763,-5557],[1838,-5714],[1882,-5877],[1908,-6099],[1895,-6101],[1931,-6369],[2036,-6950],[2049,-6947],[2084,-7056],[2258,-6986],[2330,-6979],[2415,-6985],[2442,-6994],[2459,-7010],[2576,-7138],[2658,-7180],[3086,-7175],[3086,-7183],[3086,-7175],[3206,-7174],[3346,-7258],[3397,-7170],[3414,-7165],[3470,-7046],[3484,-6956],[3671,-6732],[3727,-6777],[3800,-6679],[3755,-6644],[3500,-6956],[3490,-6979],[3479,-7055],[3423,-7157],[3402,-7162],[3342,-7266]],"L":11380,"w":[[[345,1440]],[[345,1440]],[[345,1380]]]},{"to":"Naranjal","s":[["San Pedro",0,1],["San Miguel",64,1],["Santa Clara",128,1],["Arnaldo Márquez",193,1],["Revolución",257,1],["La Mar",321,0],["Sánchez Cerro",586,0],["Jorge Chávez",963,0],["Fe y Alegría",1405,0],["Grifo Año Nuevo",1876,0],["Miguel Grau (Velasco)",2399,0],["Cáceres (Jamaica)",3046,0],["La Pascana",3620,0],["Mercado Chacra Cerro",4055,0],["Banco de la Nación",5107,0],["Reniec",5325,0],["Mega 80",7094,0],["Politécnico",7493,0],["Naranjal",9827,0]],"p":[[3342,-7266],[3212,-7183],[2653,-7190],[2569,-7144],[2531,-7106],[2539,-7100],[2449,-7001],[2400,-6982],[2330,-6979],[2243,-6989],[2094,-7051],[2074,-7066],[2036,-6950],[2049,-6947],[2033,-6937],[2021,-6888],[1963,-6556],[1975,-6553],[1905,-6080],[1908,-6099],[1895,-6101],[1892,-6082],[1881,-5988],[1896,-5986],[1881,-5988],[1860,-5837],[1836,-5748],[1752,-5562],[1774,-5552],[1679,-5366],[1509,-5166],[1450,-5111],[1437,-5118],[1206,-4781],[1123,-4653],[1069,-4511],[1055,-4429],[1049,-4349],[1059,-4330],[1029,-4083],[1025,-3961],[1030,-3912],[1158,-3403],[1159,-3353],[1133,-3290],[1002,-3167],[962,-3102],[444,-1548],[453,-1543],[444,-1527],[436,-1532],[273,-1255],[261,-1200],[270,-927],[281,-927],[269,-808],[221,-664],[96,-450],[56,-335],[51,-233],[110,-247],[169,-10],[114,4],[83,-11],[67,3],[88,47],[132,231],[134,277],[145,286],[158,275],[139,230],[120,149]],"L":9827,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-18","n":"Naranjal","t":"Naranjal","d":[{"to":"Naranjal","s":[["Naranjal",0,0],["Marcará",2809,0],["Las Palmeras",3157,0],["Universitaria",3653,0],["Huandoy",4412,0],["Portales de Naranjal",4691,1],["Jircan",4970,1],["Las Américas",5550,1],["Pacasmayo",6130,0],["Central",6481,0],["Paramonga",6878,0]],"p":[[131,199],[96,48],[100,21],[277,-29],[305,72],[381,50],[414,162],[329,186],[355,282],[188,330],[74,353],[53,268],[-535,184],[-572,-35],[-606,-137],[-602,-182],[-595,-208],[-574,-239],[-569,-286],[-590,-330],[-636,-358],[-669,-359],[-708,-344],[-756,-276],[-790,-259],[-1368,-169],[-1523,-156],[-1804,-213],[-2679,-417],[-2795,-465],[-2875,-532],[-2967,-625],[-2978,-650],[-2983,-708],[-2998,-731],[-3094,-773],[-3158,-836],[-4019,-1777],[-4277,-2080]],"L":6889,"w":[[[300,1440]],[[300,1440]],[[300,1380]]]},{"to":"Naranjal","s":[["Paramonga",12,0],["Central",409,0],["Pacasmayo",761,0],["Las Américas",1191,1],["Jircan",1622,1],["Portales de Naranjal",2052,1],["Huandoy",2482,0],["Universitaria",3242,0],["Las Palmeras",3743,0],["Marcará",4091,0],["Naranjal",5901,0]],"p":[[-4289,-2070],[-4033,-1770],[-3155,-812],[-3084,-712],[-3088,-685],[-3076,-658],[-3051,-642],[-3027,-640],[-2975,-607],[-2855,-497],[-2776,-441],[-2664,-400],[-2182,-287],[-1612,-157],[-1500,-142],[-1418,-149],[-779,-247],[-742,-237],[-693,-192],[-645,-185],[-603,-202],[-560,-266],[-522,-286],[-29,-360],[-6,-351],[59,-75],[58,-8],[88,47],[132,231],[134,277],[145,286],[158,275],[131,199]],"L":5901,"w":[[[300,1440]],[[300,1440]],[[300,1380]]]}]},{"k":"AN-05","n":"Payet","t":"Naranjal","d":[{"to":"Payet","s":[["Naranjal",0,0],["Huáscar",686,1],["Calle 3",1147,0],["Río Sapi",1522,0],["Antisuyo",1785,0],["J. G. Condorcanqui",2135,1],["Posta",2485,0],["Progreso",2721,0],["Alca",3056,0],["Real Felipe",3529,0],["4 de Noviembre",3706,0]],"p":[[91,59],[132,231],[134,277],[149,286],[157,271],[139,230],[96,48],[102,19],[1434,-360],[1444,-385],[1362,-673],[1837,-807],[2070,-1055],[2112,-1023],[2370,-1359],[2406,-1387],[2466,-1406],[2440,-1506]],"L":3762,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["4 de Noviembre",0,0],["José Olaya",169,0],["Huaytapampa",725,0],["Progreso",1016,0],["Posta",1252,0],["Calle Marco",1570,0],["Calle 17",1885,0],["Huamachuco",2224,0],["Calle 1",2652,0],["Túpac Amaru",3188,0],["Naranjal",3327,0]],"p":[[2440,-1506],[2374,-1484],[2282,-1388],[2156,-1318],[2001,-1116],[2056,-1060],[1836,-823],[1347,-681],[1431,-381],[1426,-368],[125,2],[104,3],[93,-9],[77,-9],[67,14],[91,59]],"L":3327,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-12","n":"Puente Piedra","t":"Naranjal","d":[{"to":"Puente Piedra","s":[["Naranjal",0,0],["Yanbal",4099,0],["Prolima",6925,0],["Acobamba",7440,0],["Shangri-la",8476,0],["Establo",11292,0],["Famesa",11912,0],["Rosa Luz",12411,0],["Tottus",13872,0]],"p":[[132,232],[135,280],[149,286],[158,275],[139,230],[96,48],[106,-20],[58,-179],[50,-275],[63,-365],[53,-382],[39,-388],[9,-385],[-539,-297],[-567,-305],[-616,-351],[-640,-395],[-664,-544],[-728,-777],[-885,-1764],[-1177,-3718],[-1442,-6474],[-1509,-7244],[-1498,-7322],[-1455,-7428],[-1396,-7525],[-1114,-7922],[-1074,-7982],[-1029,-8073],[-850,-8475],[-834,-8545],[-829,-8639],[-1007,-11823],[-1021,-11882],[-1061,-11971],[-1365,-12443],[-1396,-12505],[-1495,-12658],[-1545,-12730],[-1584,-12770]],"L":14296,"w":[[[360,1440]],[[360,1440]],[[345,1380]]]},{"to":"Naranjal","s":[["Tottus",1012,0],["Rosa Luz",2470,0],["Famesa",2969,0],["Establo",3588,0],["Shangri-la",6403,0],["Acobamba",7443,0],["Prolima",7958,0],["Primera de Pro",9005,0],["Yanbal",10784,0],["Naranjal",14944,0]],"p":[[-1584,-12770],[-1822,-12642],[-1847,-12615],[-1508,-12291],[-1465,-12389],[-1390,-12438],[-1247,-12212],[-1203,-12172],[-1058,-11945],[-1033,-11881],[-1017,-11811],[-1007,-11691],[-840,-8680],[-844,-8536],[-875,-8436],[-1038,-8085],[-1086,-8004],[-1212,-7827],[-1236,-7777],[-1338,-7623],[-1435,-7490],[-1481,-7408],[-1511,-7321],[-1519,-7208],[-1210,-3857],[-981,-2352],[-919,-1879],[-740,-769],[-733,-570],[-706,-400],[-716,-338],[-740,-302],[-745,-264],[-733,-228],[-711,-203],[-673,-186],[-645,-185],[-603,-202],[-560,-266],[-522,-286],[-119,-351],[-37,-360],[-6,-351],[59,-75],[58,-8],[88,47],[132,232]],"L":14944,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-06","n":"Puno","t":"Naranjal","d":[{"to":"Puno","s":[["Naranjal",0,0],["La Cincuenta",525,0],["La Merced",1538,0],["Politécnico",2118,0],["Cueto Fernandini",2475,0],["Correo",2830,0],["España",3271,0],["Edelnor",3659,1],["Lima",4048,0],["Piura",4430,0],["La Habana",4925,0],["Progreso",5326,0],["Vallejo",5561,0]],"p":[[110,108],[95,40],[106,-20],[80,-91],[55,-195],[50,-275],[63,-365],[38,-421],[33,-587],[54,-600],[9,-814],[81,-824],[239,-743],[262,-843],[270,-927],[281,-927],[273,-1199],[284,-1251],[457,-1553],[453,-1543],[444,-1548],[928,-2999],[1805,-2697],[2241,-2451],[2659,-2425],[2668,-2610]],"L":5664,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["Vallejo",0,0],["24 de Agosto",188,0],["La Habana",664,0],["Piura",1159,0],["Lima",1541,0],["Túpac Amaru",1924,0],["España",2302,0],["Correo",2759,0],["Mega 80",3071,0],["Politécnico",3471,0],["La Merced",4024,0],["La Cincuenta",4729,0],["Naranjal",5879,0]],"p":[[2668,-2610],[2339,-2623],[2324,-2629],[2229,-2456],[1805,-2697],[928,-2999],[448,-1557],[284,-1280],[265,-1228],[270,-927],[248,-775],[208,-667],[47,-393],[63,-365],[71,-391],[56,-335],[51,-233],[110,-247],[169,-10],[114,4],[83,-11],[66,8],[88,47],[132,231],[134,277],[145,286],[157,278],[110,108]],"L":5879,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-20","n":"San Juan de Dios","t":"Chimpu Ocllo","d":[{"to":"San Juan de Dios","s":[["Chimpu Ocllo",0,0],["Mercado Frontera",1236,0],["Chany",1542,0],["Paradero 39",1925,0],["Paradero Q",2169,0],["Paradero U",2480,0],["Calle 5",2844,1],["Salamanca",3208,0],["Edén",3738,1],["Rinconada",4269,0],["Esmeralda",4694,1],["Santa Rosa",5119,1],["San Pedro",5544,0],["Cooperativa",5710,1],["El Pino",5875,0],["San Antonio",6975,0],["Lark",7412,1],["Haras",7847,0],["Condominio Real",8151,1],["Casuarinas",8455,1],["Maestro",8758,1],["Polos",9062,1]],"p":[[2487,-9242],[2608,-9410],[2299,-9673],[2410,-9809],[2929,-10806],[3016,-10986],[3254,-11269],[3280,-11247],[3293,-11253],[3347,-11317],[3414,-11438],[3425,-11818],[3427,-11836],[3442,-11849],[3440,-11861],[3319,-12079],[3236,-12268],[3210,-12356],[3202,-12466],[3137,-12805],[3080,-13030],[3068,-13034],[2995,-13343],[2906,-13503],[2846,-13640],[2774,-13656],[2725,-13687],[2488,-13912],[1885,-13518],[1661,-13438],[1590,-13421],[-162,-12833],[-238,-12824],[-401,-12827],[-796,-12854]],"L":9062,"w":[[[300,1440]],[[300,1440]],[[300,1380]]]},{"to":"Chimpu Ocllo","s":[["Polos",0,1],["Maestro",307,1],["Casuarinas",613,1],["Condominio Real",920,1],["Haras",1226,0],["Lark",1662,1],["San Antonio",2098,0],["El Pino",3200,0],["Cooperativa",3364,1],["San Pedro",3529,0],["Santa Rosa",3952,1],["Esmeralda",4375,1],["Rinconada",4797,0],["Edén",5332,1],["Salamanca",5866,0],["Calle 5",6229,1],["Paradero U",6592,0],["Paradero Q",6903,0],["Paradero 39",7151,0],["Chany",7534,0],["Mercado Frontera",7840,0],["Chimpu Ocllo",8977,0]],"p":[[-802,-12839],[-344,-12814],[-329,-12825],[-210,-12825],[-92,-12841],[1595,-13407],[1604,-13420],[1885,-13518],[2488,-13912],[2510,-13874],[2697,-13693],[2764,-13646],[2831,-13632],[2850,-13621],[2940,-13437],[2995,-13343],[3124,-12801],[3195,-12464],[3201,-12391],[3230,-12284],[3250,-12238],[3255,-12200],[3309,-12074],[3388,-11927],[3392,-11884],[3427,-11836],[3414,-11438],[3347,-11317],[3293,-11253],[3252,-11289],[3012,-11006],[2406,-9831],[2280,-9672],[2458,-9519],[2483,-9476],[2490,-9404],[2442,-9268]],"L":8977,"w":[[[300,1440]],[[300,1440]],[[300,1380]]]}]},{"k":"AN-10","n":"Santo Domingo","t":"Naranjal","d":[{"to":"Santo Domingo","s":[["Naranjal",0,1],["Calle 20",536,1],["Calle 21",1073,1],["Maestro Peruano",1609,1],["Arcoíris",2145,1],["México",2681,1],["Busano",3218,1],["22 de Agosto",3754,1],["Seguro",4211,1],["Bulevar",4669,1],["Belaunde",5126,1],["Micaela Bastidas",5604,1],["Cáceres (Jamaica)",6081,1],["Parque Sinchi Roca",6558,1],["Sangarará",7036,1],["Los Incas",7505,1],["La Alborada",7920,1],["El Paraíso",8334,1],["San Carlos",8749,1],["San Felipe",9360,1],["Condorcanqui",9577,1],["Módulo Siglo XXI",9794,1],["Chimpu Ocllo",10011,1],["Mercado Frontera",11215,1],["Chany",11521,1],["Paradero 39",11903,1],["Paradero Q",12148,1],["Paradero U",12459,1]],"p":[[114,4],[58,-179],[50,-275],[63,-365],[38,-421],[35,-637],[-186,-1673],[-174,-1676],[-224,-1901],[-205,-2017],[-88,-2249],[5,-2579],[21,-2666],[10,-3234],[-45,-3645],[-40,-3756],[-62,-3825],[-66,-3868],[-54,-4025],[-24,-4154],[35,-4306],[225,-4634],[810,-5722],[856,-5871],[944,-6389],[983,-6517],[1030,-6621],[1370,-7224],[1410,-7311],[2438,-9171],[2608,-9410],[2299,-9673],[2410,-9809],[2929,-10806],[3016,-10986],[3262,-11280],[3252,-11289]],"L":12487,"w":[[[345,1440]],[[345,1440]],[[345,1380]]]},{"to":"Naranjal","s":[["Paradero U",28,1],["Paradero Q",339,1],["Paradero 39",584,1],["Chany",966,1],["Mercado Frontera",1272,1],["Chimpu Ocllo",2476,1],["Módulo Siglo XXI",2693,1],["Condorcanqui",2910,1],["San Felipe",3127,1],["San Carlos",3738,1],["El Paraíso",4153,1],["La Alborada",4567,1],["Los Incas",4982,1],["Sangarará",5451,1],["Parque Sinchi Roca",5928,1],["Cáceres (Jamaica)",6406,1],["Micaela Bastidas",6884,1],["Belaunde",7361,1],["Bulevar",7818,1],["Seguro",8276,1],["22 de Agosto",8733,1],["Busano",9269,1],["México",9806,1],["Metropolitana",10342,1],["Maestro Peruano",10878,1],["Calle 22",11414,1],["Calle 30",11951,1],["Naranjal",12487,1]],"p":[[3252,-11289],[3262,-11280],[3016,-10986],[2929,-10806],[2410,-9809],[2299,-9673],[2608,-9410],[2438,-9171],[1410,-7311],[1370,-7224],[1030,-6621],[983,-6517],[944,-6389],[856,-5871],[810,-5722],[225,-4634],[35,-4306],[-24,-4154],[-54,-4025],[-66,-3868],[-62,-3825],[-40,-3756],[-45,-3645],[10,-3234],[21,-2666],[5,-2579],[-88,-2249],[-205,-2017],[-224,-1901],[-174,-1676],[-186,-1673],[35,-637],[38,-421],[63,-365],[50,-275],[58,-179],[114,4]],"L":12487,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-01","n":"Tahuantinsuyo","t":"Naranjal","d":[{"to":"Tahuantinsuyo","s":[["Naranjal",0,0],["Huáscar",724,1],["Paracas",1209,0],["Cahuide",1452,0],["Pisac",1909,0],["Quipaypampa",2206,0],["Yauri",2636,0],["Vilcanota",2915,0],["Mascaypacha",3372,0]],"p":[[100,95],[132,231],[133,258],[133,270],[134,277],[135,280],[138,284],[141,286],[145,286],[149,286],[153,284],[155,282],[157,278],[158,275],[157,271],[155,264],[139,230],[117,140],[96,48],[96,45],[95,40],[96,34],[100,21],[102,19],[109,19],[117,16],[140,11],[167,2],[169,2],[229,-15],[277,-29],[341,-47],[354,-50],[361,-53],[469,-85],[487,-90],[517,-98],[568,-112],[664,225],[673,242],[687,297],[691,302],[696,304],[1038,210],[1357,119],[1394,241],[1794,129],[1804,134],[1815,164],[1825,167],[2424,-5],[2390,-126],[2398,-135],[2442,-148]],"L":3499,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Naranjal","s":[["Naranjal",0,0],["Huáscar",724,1],["Paracas",1209,0],["Cahuide",1452,0],["Pisac",1909,0],["Quipaypampa",2206,0],["Yauri",2636,0],["Vilcanota",2915,0],["Mascaypacha",3372,0],["Cusihuallar",4096,0],["Yanaoca",4422,0],["Huatanay",4862,0],["Muquiyauyos",5221,0],["Indoamérica",5617,0],["Tiahuanaco",5853,0],["Túpac Amaru",6525,0],["Naranjal",6701,0]],"p":[[100,95],[132,231],[133,258],[133,270],[134,277],[135,280],[138,284],[141,286],[145,286],[149,286],[153,284],[155,282],[157,278],[158,275],[157,271],[155,264],[139,230],[117,140],[96,48],[96,45],[95,40],[96,34],[100,21],[102,19],[109,19],[117,16],[140,11],[167,2],[169,2],[229,-15],[277,-29],[341,-47],[354,-50],[361,-53],[469,-85],[487,-90],[517,-98],[568,-112],[664,225],[673,242],[687,297],[691,302],[696,304],[1038,210],[1357,119],[1394,241],[1794,129],[1804,134],[1815,164],[1825,167],[2424,-5],[2390,-126],[2398,-135],[2442,-148],[2432,-180],[2324,-149],[2327,-136],[2325,-130],[2220,-99],[2207,-35],[2229,43],[1830,158],[1822,157],[1819,154],[1809,127],[1805,123],[1795,120],[1405,231],[1400,230],[1365,109],[876,248],[696,296],[694,296],[577,-115],[569,-125],[548,-118],[489,-100],[484,-99],[381,-70],[356,-63],[352,-61],[342,-59],[337,-57],[275,-40],[225,-26],[183,-14],[169,-10],[125,2],[114,4],[104,3],[101,-2],[98,-6],[97,-7],[93,-9],[88,-11],[83,-11],[77,-9],[73,-6],[69,-2],[67,3],[66,8],[67,14],[69,17],[70,20],[71,21],[75,24],[83,33],[86,42],[88,47],[100,95]],"L":6701,"w":[[[300,1410]],[[300,1410]],[[300,1350]]],"b":8}],"q":[7,12,9,10]},{"k":"AN-22","n":"Torre Blanca","t":"Chimpu Ocllo","d":[{"to":"Torre Blanca","s":[["Chimpu Ocllo",0,1],["Machuca",436,1],["21",872,1],["Huascarán",1308,1],["Vega",1744,1],["San Antonio",2179,1],["Pisa",2615,1],["Mercado",3051,1],["El Carmen",3487,1],["Avenida 3",3923,1],["Torre Blanca",4359,1]],"p":[[2487,-9242],[2608,-9410],[2699,-9636],[2907,-10027],[3026,-10211],[3638,-11220],[4243,-12127],[4837,-11768],[5037,-12118],[5273,-12473],[5324,-12631],[5408,-12701],[5536,-12763],[5646,-12872],[5737,-12986],[5785,-13068],[5846,-13223],[6033,-13423],[6068,-13483],[6182,-13990],[6282,-14257],[6287,-14400]],"L":7183,"w":[[[345,1440]],[[345,1440]],[[345,1380]]]},{"to":"Chimpu Ocllo","s":[["Torre Blanca",2824,1],["Avenida 3",3260,1],["El Carmen",3696,1],["Mercado",4132,1],["Pisa",4568,1],["San Antonio",5004,1],["Vega",5439,1],["Progreso",5875,1],["21",6311,1],["Machuca",6747,1],["Chimpu Ocllo",7183,1]],"p":[[6287,-14400],[6282,-14257],[6182,-13990],[6068,-13483],[6033,-13423],[5846,-13223],[5785,-13068],[5737,-12986],[5646,-12872],[5536,-12763],[5408,-12701],[5324,-12631],[5273,-12473],[5037,-12118],[4837,-11768],[4243,-12127],[3638,-11220],[3026,-10211],[2907,-10027],[2699,-9636],[2608,-9410],[2487,-9242]],"L":7183,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AN-03","n":"Trapiche","t":"Universidad","d":[{"to":"Trapiche","s":[["Universidad",0,0],["Unger",258,1],["Hospital Los Olivos",516,1],["Tres Postes",775,1],["Villasol",1033,0],["Yanbal",1697,0],["César Vallejo",2216,1],["San Martín",2736,1],["Plaza Vea",3255,0],["Segunda de Pro",4013,1],["El Álamo",4771,0],["Botica",5669,0],["El Pinar",6179,0],["Kiosko",6622,0],["Los Incas",7169,0],["Alameda El Pinar",8049,0],["Oficina",8683,0],["San Felipe",8955,0],["Remanso",9317,0],["Peycar",9707,0]],"p":[[-241,-1906],[-257,-1974],[-245,-2050],[-267,-2078],[-304,-2081],[-345,-2038],[-388,-2028],[-674,-2017],[-735,-2042],[-895,-2160],[-927,-2192],[-952,-2239],[-1177,-3718],[-1344,-5452],[-1140,-5475],[-1064,-5491],[-954,-5526],[-896,-5554],[-800,-5612],[-712,-5684],[-643,-5758],[-595,-5823],[1458,-9539],[1588,-9729],[1640,-9790],[1693,-9826]],"L":9707,"w":[[[360,510],[1020,1440]],[],[]]},{"to":"Universidad","s":[["Peycar",0,0],["Remanso",421,0],["San Felipe",782,0],["Oficina",1055,0],["Alameda El Pinar",1688,0],["Los Incas",2569,0],["Kiosko",3116,0],["El Pinar",3558,0],["Botica",4069,0],["El Álamo",4955,0],["Trapiche",5212,1],["Segunda de Pro",5470,1],["La Amistad",5985,1],["Plaza Vea",6500,0],["San Martín",7020,1],["César Vallejo",7539,1],["Yanbal",8059,0],["Villasol",8723,0],["Tres Postes",9049,1],["Marañón",9376,1],["Hospital Los Olivos",9702,1],["Unger",10029,1],["Universidad",10355,0]],"p":[[1693,-9809],[1661,-9781],[1623,-9806],[1533,-9699],[1440,-9556],[-550,-5944],[-637,-5801],[-692,-5736],[-765,-5668],[-856,-5603],[-948,-5554],[-1108,-5505],[-1360,-5477],[-1197,-3750],[-981,-2352],[-919,-1879],[-929,-1810],[-952,-1784],[-989,-1776],[-1011,-1783],[-1030,-1798],[-1041,-1822],[-1045,-1842],[-1035,-1873],[-1008,-1897],[-981,-1908],[-431,-2001],[-395,-1986],[-375,-1956],[-356,-1960],[-364,-1996],[-337,-2001],[-311,-1991],[-297,-1970],[-271,-1863]],"L":10355,"w":[[[300,540],[1065,1410]],[],[]]}]},{"k":"AN-21","n":"Universitaria","t":"Chimpu Ocllo","d":[{"to":"Universitaria","s":[["Chimpu Ocllo",0,0],["Paucartambo",908,0],["Valle Chillón",1618,0],["Club Deportivo",1954,0],["Camino Real",2422,0],["Las Lomas",2878,0],["Manuel Prado",3404,0],["Billinghurst",3832,1],["Pacayal",4261,0],["Calle 2",5041,0],["Calle 1",5205,1],["Periurbana",5369,0]],"p":[[2487,-9242],[2608,-9410],[2699,-9636],[2907,-10027],[3026,-10211],[3620,-11191],[3879,-11588],[4361,-12296],[4453,-12414],[4623,-12550],[4734,-12664],[4990,-12957],[5148,-13163],[5455,-13511],[5525,-13583],[5546,-13584],[5560,-13603]],"L":5374,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Chimpu Ocllo","s":[["Periurbana",5,0],["Calle 5",574,1],["Pacayal",1143,0],["Calle 2",1573,1],["Manuel Prado",2002,0],["Santa Cruz",2493,1],["Camino Real",2985,0],["Manco Cápac",3490,1],["Paucartambo",4499,0],["Chimpu Ocllo",5410,0]],"p":[[5560,-13603],[5542,-13582],[5525,-13583],[5523,-13595],[5510,-13600],[5455,-13547],[5138,-13188],[4967,-12965],[4746,-12710],[4604,-12565],[4438,-12430],[4345,-12312],[3999,-11809],[3597,-11197],[3014,-10235],[2886,-10040],[2672,-9645],[2515,-9447],[2442,-9268]],"L":5410,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AS-07","n":"América","t":"Matellini","d":[{"to":"América","s":[["Matellini",0,0],["Óvalo La Curva",1017,0],["Guardia Peruana",2076,0],["El Sol",2690,0],["Paradero C",3309,0],["Los Naranjos",3716,0],["Calle 3",4185,0],["Velasco Alvarado",4660,0],["Santa Rosa",5025,0],["Mártir Olaya",5391,0],["Mártires",5748,0],["Unión",6158,0],["Panamericana",6671,1]],"p":[[5686,22306],[5675,22275],[5454,22035],[5484,22009],[5672,22219],[5688,22246],[5700,22282],[5675,22531],[5736,22636],[5733,22658],[5740,22661],[6025,22607],[6023,22595],[6025,22607],[6175,22578],[6172,22565],[6198,22561],[6201,22573],[6444,22522],[6504,22494],[6581,22425],[6611,22378],[6663,22261],[6941,21923],[6935,21930],[7154,22114],[7456,22350],[7464,22371],[7462,22501],[7547,22639],[7540,22646],[7685,22856],[7886,23094],[7976,23155],[7999,23149],[8012,23162],[8005,23174],[8115,23245],[8122,23235],[8115,23245],[8171,23281],[8177,23271],[8203,23290],[8194,23299],[8342,23444],[8356,23455],[8363,23448],[8356,23455],[8514,23611],[8741,23381],[8718,23336],[8695,23052],[8657,23021],[8650,22995],[8650,22852],[9219,22672]],"L":6671,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Matellini","s":[["Paradero E",43,0],["Unión",513,0],["Mártires",923,0],["Micaela Bastidas",1322,0],["Unanue",1667,0],["Velasco Alvarado",1976,0],["Vista Alegre",2496,0],["Los Naranjos",2904,0],["Paradero B",3289,0],["Los Meteoros",4240,0],["Guardia Peruana",4568,0],["Óvalo La Curva",5617,0],["Matellini",6671,0]],"p":[[9219,22672],[8650,22852],[8650,22995],[8657,23021],[8695,23052],[8718,23336],[8741,23381],[8522,23603],[8203,23290],[8194,23299],[8171,23281],[8177,23271],[7999,23149],[7958,23129],[7951,23139],[7958,23129],[7895,23088],[7703,22864],[7490,22553],[7471,22501],[7473,22365],[7463,22344],[7323,22241],[6941,21923],[6935,21930],[6926,21923],[6749,22138],[6760,22146],[6749,22138],[6653,22254],[6577,22409],[6512,22474],[6437,22512],[6198,22561],[6201,22573],[6175,22578],[6172,22565],[5772,22646],[5739,22642],[5738,22653],[5723,22665],[5729,22660],[5710,22654],[5659,22574],[5667,22560],[5662,22547],[5685,22343],[5681,22283],[5454,22035],[5484,22009],[5661,22207],[5694,22260],[5698,22306]],"L":6671,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AS-02","n":"Cedros de Villa","t":"Matellini","d":[{"to":"Cedros de Villa","s":[["Matellini",0,0],["Huaylas",1032,0],["Alameda Sur",1378,0],["Los Pinos",1871,0],["Plaza Vea",2218,0],["Las Camelias",2547,0],["Cedros de Villa",3076,0],["Ballestas",3510,0],["Isla Española",3822,0]],"p":[[5454,22035],[5675,22275],[5684,22293],[5685,22343],[5659,22574],[5692,22627],[5700,22671],[5696,22776],[5679,22862],[5683,23028],[5698,23087],[5727,23139],[5771,23192],[5840,23253],[4599,25005],[5087,25343]],"L":4119,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Matellini","s":[["Isla Española",0,1],["Aruba",269,0],["Las Tortugas",657,0],["Cedros de Villa",1025,0],["San Lorenzo",1531,0],["Plaza Vea",1894,0],["Machupicchu",2393,0],["10 de Noviembre",2748,1],["Santa Anita",3103,0],["Matellini",4185,0]],"p":[[5087,25343],[5094,25334],[5104,25341],[5347,25043],[4865,24657],[5384,23927],[5479,23780],[5854,23247],[5745,23129],[5720,23088],[5699,23024],[5698,22863],[5714,22693],[5720,22670],[5739,22648],[5675,22531],[5699,22275],[5672,22219],[5484,22009],[5454,22035]],"L":4185,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AS-08","n":"Los Próceres","t":"Matellini","d":[{"to":"Los Próceres","s":[["Matellini",376,0],["Calango",1642,0],["Guardia Peruana",2047,0],["El Sol",2661,0],["Alipio Ponce",3245,0],["Los Incas",3729,0],["Vista Alegre",4214,0],["Villa Alegre",4597,0],["Alcides Vigo",4995,0],["Las Crucetas",5465,0],["D. Tristán y Moscoso",6028,0]],"p":[[5698,22306],[5694,22260],[5661,22207],[5484,22009],[5454,22035],[5681,22283],[5685,22343],[5659,22574],[5720,22660],[5761,22659],[6224,22568],[6431,22525],[6488,22504],[6551,22458],[6581,22425],[6611,22378],[6663,22261],[7400,21368],[7414,21322],[7412,21222],[7389,20997],[7585,20632],[7566,20623],[7540,20260],[7739,19908],[7764,19819],[7763,19751],[7738,19683],[7573,19425],[7557,19370],[7558,19304],[7586,19231],[7771,18957]],"L":6056,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Matellini","s":[["Las Crucetas",496,0],["Alcides Vigo",949,0],["Parque Villa Alegre",1344,0],["Los Incas",2357,0],["Centro Instrucción PNP",2814,0],["Los Meteoros",3732,0],["Guardia Peruana",4060,0],["Calango",4457,0],["Óvalo La Curva",5032,0],["Matellini",5696,0]],"p":[[7701,19048],[7559,19243],[7543,19293],[7538,19364],[7558,19435],[7717,19683],[7744,19753],[7744,19838],[7682,19990],[7530,20234],[7525,20271],[7395,20511],[7566,20623],[7567,20649],[7530,20736],[7404,20967],[7399,20975],[7377,20968],[7373,21008],[7383,21114],[7400,21113],[7409,21182],[7391,21184],[7397,21327],[7383,21365],[6653,22254],[6571,22418],[6485,22491],[6425,22515],[5750,22648],[5739,22642],[5675,22531],[5700,22282],[5688,22246],[5672,22219],[5484,22009],[5454,22035],[5675,22275],[5686,22306]],"L":6056,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]},{"k":"AS-04","n":"Villa El Salvador","t":"Matellini","d":[{"to":"Villa El Salvador","s":[["Matellini",0,0],["Confraternidad",2067,0],["Pantanos de Villa",4436,0],["Santa Rosa",5280,0],["Panamericana Sur",7039,0],["Almacenes",8731,0],["Villa Panamericana",9366,1],["Pastor Sevilla",10009,0],["Micaela Bastidas",10603,0],["Álamos",10785,1],["Velasco Alvarado",11633,1],["César Vallejo",12292,1],["José Carlos Mariátegui",13273,1],["200 Millas",14195,1],["Parque Zonal Huáscar",14244,1]],"p":[[5385,21958],[5683,22288],[5685,22343],[5659,22574],[5692,22627],[5700,22671],[5696,22776],[5679,22862],[5680,22999],[5699,23087],[5751,23169],[5895,23308],[8484,25996],[8561,26052],[8587,26098],[8627,26114],[8769,26258],[8828,26300],[8894,26324],[9066,26331],[9117,26347],[9153,26387],[9158,26428],[9135,26460],[9097,26462],[9075,26443],[9062,26407],[9054,26355],[9056,26299],[9066,26284],[9087,26275],[9111,26289],[9171,26364],[9188,26412],[9188,26452],[9162,26591],[9170,26633],[9189,26662],[9264,26731],[9319,26795],[10032,26114],[10112,25977],[10332,25761],[10960,25403],[11305,25177],[11491,25071],[11662,24986],[12081,24737],[12056,24696],[12051,24699],[12234,25014],[13893,27821],[13900,27814]],"L":14244,"w":[[[330,1440]],[[330,1440]],[[330,1380]]]},{"to":"Matellini","s":[["Parque Zonal Huáscar",0,0],["José Carlos Mariátegui",972,1],["César Vallejo",1956,1],["Velasco Alvarado",2618,1],["Álamos",3467,1],["Micaela Bastidas",3575,0],["Pastor Sevilla",4165,0],["Villa Panamericana",4826,1],["Almacenes",5452,0],["Panamericana Sur",7131,0],["Santa Rosa",8397,0],["Pantanos de Villa",9242,0],["Lavalle",11434,1],["Matellini",13692,0]],"p":[[13900,27814],[12056,24696],[11129,25247],[10953,25391],[10314,25763],[10100,25974],[10036,26091],[9996,26132],[9312,26787],[9196,26653],[9181,26624],[9177,26586],[9186,26541],[9171,26495],[9174,26412],[9157,26368],[9137,26345],[9087,26321],[8873,26304],[8815,26282],[8780,26255],[8637,26107],[8614,26070],[8339,25811],[6396,23811],[5745,23130],[5707,23056],[5697,22998],[5699,22845],[5714,22693],[5720,22670],[5739,22648],[5675,22531],[5699,22275],[5672,22219],[5415,21931]],"L":13692,"w":[[[300,1410]],[[300,1410]],[[300,1350]]]}]}],"tr":[[2443,-9226,1352,-7249,1367,-7241,1278,-7083],[1278,-7083,1024,-6622,969,-6498,932,-6361,871,-5995,855,-5990,829,-5843,789,-5729,343,-4897],[343,-4897,26,-4336,-48,-4155,-87,-3925,-89,-3804,-64,-3638],[-64,-3638,-7,-3132,5,-3128,16,-2794],[16,-2794,8,-2613,-95,-2252,-143,-2152,-209,-2076,-267,-2030,-257,-1941],[-257,-1941,29,-632,35,-218,61,-92,58,-8,102,210],[102,210,134,357,199,459,317,937,319,1067],[319,1067,296,1311,306,1315,308,1390,334,1467,440,1639],[440,1639,490,1724,480,1733,507,1819,518,2091],[518,2091,551,2356,564,2358,576,2448],[576,2448,607,2641,596,2647,651,2936],[651,2936,664,3007,677,3011,776,3472],[776,3472,920,4160],[920,4160,939,4236,950,4228,1028,4697,1074,4768,1219,4887],[1219,4887,1677,5311,1699,5361,1713,5523],[1713,5523,1773,6227],[1773,6227,2012,7078],[2012,7078,2449,7345],[2449,7345,2902,7618],[2902,7618,3117,7761,2960,7996],[2960,7996,2617,8575],[1773,6227,1869,7329],[2012,7078,1869,7329],[1869,7329,1929,8021,1929,7955],[1929,7955,1966,8443,1976,8447,1983,8533],[1983,8533,2617,8575],[2617,8575,3040,9798],[3040,9798,3138,10103,3384,10708],[3384,10708,3644,11339],[3644,11339,3861,11903,3963,12090],[3963,12090,4029,12200,4053,12354,3978,12560,3865,12800],[3865,12800,3621,13310,3573,13457,3553,13566],[3553,13566,3553,13919,3648,14161,3661,14240],[3661,14240,3714,14764],[3714,14764,3686,15154,3718,15386],[3718,15386,3798,15621,3853,15866,3922,16106],[3922,16106,4045,16534],[4045,16534,4131,16795,4186,16901,4338,17070,4507,17216],[4507,17216,4575,17251,4603,17709],[4603,17709,4607,17814,4595,17884,4349,18555,4333,18669],[4333,18669,4332,18774,4386,19138],[4386,19138,4486,19719,4476,19863],[4476,19863,4420,20265,4402,20751,4419,20781,4478,20807,4508,20861],[4508,20861,4549,20933,4675,21098,4899,21354],[4899,21354,4953,21430,5255,21771,5303,21855,5489,22046]],"st":[["Chimpu Ocllo",2431,-9225],["Los Incas",1273,-7087],["Andrés Belaunde",363,-4915],["22 de Agosto",-59,-3645],["Las Vegas",9,-2774],["Universidad",-255,-1908],["Naranjal",128,202],["Izaguirre",322,1088],["Pacífico",436,1645],["Independencia",522,2064],["Los Jazmines",573,2466],["Tomás Valle",654,2929],["El Milagro",780,3505],["Honorio Delgado",918,4138],["UNI",1208,4889],["Parque del Trabajo",1715,5495],["Caquetá",1778,6227],["Ramón Castilla",2015,7075],["Tacna",2447,7341],["Jirón de la Unión",2898,7619],["Colmena",2958,7994],["Dos de Mayo",1876,7339],["Quilca",1929,7955],["España",1979,8533],["Estación Central",2617,8575],["Estadio Nacional",3043,9820],["México",3388,10713],["Canadá",3640,11328],["Javier Prado",3966,12090],["Canaval y Moreyra",3865,12794],["Aramburú / Comunidad Andina",3564,13587],["Domingo Orué",3645,14225],["Angamos",3702,14766],["Ricardo Palma",3726,15390],["Benavides",3912,16075],["28 de Julio",4055,16541],["Plaza de Flores",4493,17236],["Balta",4599,17737],["Bulevar",4337,18669],["Estadio Unión",4390,19136],["Escuela Militar",4473,19845],["Fernando Terán",4509,20869],["Rosario de Villa",4890,21354],["Matellini",5489,22046]]};
+let listenA=()=>{};
+{
+/* ===== ALIMENTADORES: radar y mapa ===== */
+const WEB=!window.claude&&self===top&&!/claude/.test(location.hostname)&&isSecureContext&&'geolocation' in navigator;   /* dentro de Claude no hay GPS */
+const LV=new Map();let gm='',opts=[],netUp=()=>{},netTxt=()=>'',startRide,rideV=()=>null,isRide=()=>false,listenV=()=>{},isAsk=()=>false,noAsk=()=>{},who=()=>null,rideM=()=>null,pubA=()=>{},rest=()=>{};
+document.querySelectorAll('.web').forEach(e=>e.hidden=!WEB);
+const F=DATA.f,TR=DATA.tr,EST=DATA.st;
+const rt=()=>F.find(f=>f.k===S.r)||F[0],dr=()=>rt().d[S.d],stp=()=>dr().s[S.p];
+if(S.mv!==2){S.mv=2;S.v='A';S.r='AN-01';S.d=1;S.p=9;save()}
+if(!F.some(f=>f.k===S.r)){S.r='AN-01';S.d=1;S.p=9}
+/* b = primer paradero donde se puede subir. En Tahuantinsuyo la bajada incluye también la subida, porque es el mismo bus que da la vuelta arriba */
+const sb=d=>d.b||0,turn=d=>d.b?d.s[d.b][1]:0;
+if(S.d!==0&&S.d!==1)S.d=1;if(!(S.p>=sb(dr())&&S.p<dr().s.length))S.p=sb(dr());
+/* punto sobre la ruta a m metros del inicio */
+F.forEach(f=>f.d.forEach(d=>{const c=[0];d.p.forEach((p,i)=>{if(i)c.push(c[i-1]+Math.hypot(p[0]-d.p[i-1][0],p[1]-d.p[i-1][1]))});d.c=c;d.e=c.at(-1)/d.L}));
+const at=(d,m)=>{m=Math.max(0,Math.min(d.c.at(-1),m*d.e));let i=1;while(i<d.c.length-1&&d.c[i]<m)i++;const a=d.p[i-1],b=d.p[i],u=(m-d.c[i-1])/((d.c[i]-d.c[i-1])||1);return[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])]};
+/* velocidad supuesta en metros por minuto, según la hora */
+const vel=()=>{const n=lima();return velAt(n.getHours()*60+n.getMinutes(),typ(n))};
+const velAt=(m0,y)=>{const m=((m0%1440)+1440)%1440,kmh=m<360||m>=1290?20:y==='V'&&((m>=390&&m<570)||(m>=1020&&m<1230))?12:15;return kmh*1000/60};
+const fq=()=>rt().q||[8,15],paint0=0;let waitM=()=>1,paint=()=>{};   /* waitM: minutos que el bus espera arriba; 5 es supuesto hasta aprender de los avisos */
+let AV=[],lastId='',pickS=-1;
+const AK=KEY+'.avisos',okA=x=>x&&typeof x.t==='number'&&F.some(f=>f.k===x.r&&(x.d===0||x.d===1)&&Number.isInteger(x.s)&&x.s>=0&&x.s<f.d[x.d].s.length);
+try{AV=JSON.parse(localStorage.getItem(AK)||'[{"id":"a1obs","r":"AN-01","d":1,"s":9,"t":1798323420000},{"id":"a2obs","r":"AN-01","d":1,"s":9,"t":1798324800000},{"id":"a3obs","r":"AN-01","d":0,"s":7,"t":1798324980000},{"id":"a4obs","r":"AN-01","d":1,"s":9,"t":1798325160000},{"id":"a5obs","r":"AN-01","d":0,"s":8,"t":1798326720000}]').filter(okA)}catch{}
+const keepA=()=>{AV.sort((a,b)=>b.t-a.t);AV=AV.slice(0,300);try{localStorage.setItem(AK,JSON.stringify(AV))}catch{}};
+const mine2=()=>{const n=Date.now();const lp=!!dr().b;return AV.filter(x=>x.r===S.r&&(x.d===S.d||(lp&&x.d===0))&&x.t<=n+6e4)};
+/* buses que siguen en la ruta, moviendo cada aviso hacia adelante */
+const buses=()=>{const d=dr(),v=vel(),n=Date.now(),o=[],me=rideM();
+  if(me!=null)o.push({live:1,me:1,ago:0,m0:me,m:me,out:false,x:{s:0}});
+  LV.forEach((l,id)=>{const a=(n-l.t)/6e4;if(a>3){LV.delete(id);rest(l);return}if(l.r!==S.r||(l.d!==S.d&&!(d.b&&l.d===0)))return;let m=Math.min(d.L,l.m+Math.min(1.5,Math.max(0,a))*l.v);if(d.b&&l.m<=turn(d))m=Math.min(m,turn(d));let i=0;d.s.forEach((q,z)=>{if(q[1]<=m+20)i=z});o.push({live:1,ago:a,m0:l.m,m,v:l.v,out:m>=d.L-60,x:{s:i}})});
+  for(const x of mine2()){const ago=(n-x.t)/6e4;if(ago>75)continue;const m0=d.s[x.s][1],Z=turn(d);let m=m0+Math.max(0,ago)*v;if(Z&&(x.d===0||m0<Z)&&m>Z)m=Math.max(Z,m-waitM()*v);if(o.some(b=>Math.abs(b.m-m)<450))continue;o.push({x,ago,m0,m,out:m>d.L})}return o};
+const every=()=>{const d=dr(),v=vel(),u=stp()[1],z=mine2().filter(x=>Date.now()-x.t<60*864e5).map(x=>x.t/6e4-(d.s[x.s][1]-u)/v+(d.b&&x.s<d.b&&S.p>d.b?waitM():0)).sort((a,b)=>a-b),g=[];for(let i=1;i<z.length;i++){const q=z[i]-z[i-1];if(q>=4&&q<=40)g.push(q)}return g.length>=2?{a:avg(g),n:g.length}:null};
+const srv=()=>{const d=dr(),n=lima(),t=n.getHours()*60+n.getMinutes(),off=(stp()[1]-turn(d))/vel(),td=iso(n);let nx=null;for(let q=-1;q<4;q++){const y=day(td,q),w=d.w[{V:0,S:1,D:2}[typ(y)]];for(const[a,b]of w){const A=a+q*1440+off,B=b+q*1440+off;if(t>=A&&t<=B)return{on:true,end:b+q*1440,left:B-t};if(A>t&&(nx===null||A<nx))nx=A}}return{on:false,nx}};
+const mn=x=>Math.max(1,Math.round(x));
+const verdict=()=>{const rv=rideV();if(rv)return rv;const s=srv(),u=stp()[1],v=vel(),B=buses(),up=B.filter(b=>!b.out&&b.m<u-20).sort((a,b)=>b.m-a.m)[0],ps=B.filter(b=>b.m>=u-20).sort((a,b)=>a.m-b.m)[0],ev=every(),d=dr();
+  const FQ=fq(),e=ev?`Según tus avisos, pasan cada ${mn(ev.a)} min.`:FQ[2]?`Pasan cada ${typ(lima())==='D'?FQ[3]:FQ[2]} min, según Moovit.`:`Pasan cada ${FQ[0]} a ${FQ[1]} min, más o menos.`,Z=turn(d),nm=b=>d.s[b.x.s][0],h=b=>b.ago<1?'hace un momento':`hace ${mn(b.ago)} min`;
+  if(up&&Z&&up.m<Z-20){const w=up.live?Math.max(v*.6,(up.v+v)/2):v,a=(Z-up.m)/w,m=(u-up.m)/w,q=up.live?`Viene subiendo por ${nm(up)}, en vivo.`:`Viene subiendo. Lo avisaron en ${nm(up)} ${h(up)}.`;
+    return[S.p===d.b?`Llega en ${mn(a)} min`:`Llega en ${mn(m)} a ${mn(m+waitM()+3)} min`,q,S.p===d.b?'Ahí da la vuelta y baja a Naranjal.':'Depende de cuánto espere arriba.']}
+  if(up&&Z&&up.m<=Z+5&&(up.m0<Z||up.x.d===0)&&S.p!==d.b)return[`Llega en ${mn((u-Z)/v)} a ${mn((u-Z)/v+waitM()+3)} min`,'Ya debe estar arriba, en Mascaypacha.','Depende de cuánto espere para bajar.'];
+  if(up&&up.live){const m=(u-up.m)/Math.max(v*.6,(up.v+v)/2);return m<1.2?['Ya está llegando',`Va por ${nm(up)}, en vivo.`,'']:[`Llega en ${mn(m)} min`,`Va por ${nm(up)}, en vivo.`,`Puede ser entre ${mn(m*.8)} y ${mn(m*1.25+.5)} min.`]}
+  if(up){const m=(u-up.m)/v;return m<1.2?['Ya está llegando',`Lo avisaron en ${nm(up)} ${h(up)}.`,'Puede demorar un poco más si hay tráfico.']:[`Llega en ${mn(m)} min`,`Lo avisaron en ${nm(up)} ${h(up)}.`,`Puede ser entre ${mn(m*.7)} y ${mn(m*1.4+1)} min.`]}
+  if(ps){const g=(ps.m-u)/v,seen=ps.x.s!==S.p&&ps.m0<u;
+    if(seen&&g<4)return['Ya debe estar ahí',`Lo avisaron en ${nm(ps)} ${h(ps)}.`,'Si ya pasó, toca el botón amarillo.'];
+    const lo=(ev?ev.a*.8:FQ[0])-g,hi=(ev?ev.a*1.2:FQ[1])-g;
+    if(hi>1)return[`Faltan ${lo>1?mn(lo)+' a '+mn(hi):'menos de '+mn(hi)} min`,`El último pasó ${g<1?'hace un momento':'hace '+mn(g)+' min'}.`,e,1];
+    if(g<45&&s.on)return['Ya debe venir otro',`El último pasó hace ${mn(g)} min.`,e,1]}
+  if(s.on)return['Sí, hay servicio',e,s.left<60?`Apúrate: el último sale a las ${hhmm(s.end)}`:`Atiende hasta las ${hhmm(s.end)}`,1];
+  const q=Math.floor(s.nx/1440);return['No, espera',s.nx===null?'Esta ruta no atiende estos días.':`El primero pasa desde las ${hhmm(s.nx)}${q===1?' de mañana.':q>1?' del '+day(iso(lima()),q).toLocaleDateString('es-PE',{weekday:'long'})+'.':''}`,'']};
+
+const nice=d=>d.to;
+const drawA=()=>{const f=rt(),d=dr(),hA=F.map(x=>`<option value="${x.k}">${x.n}</option>`);
+  if(!$('ar').options.length)$('ar').innerHTML=`<optgroup label="Mi ruta">${hA[F.findIndex(x=>x.k==='AN-01')]}</optgroup><optgroup label="Norte">${F.map((x,i)=>x.t==='Matellini'||x.k==='AN-01'?'':hA[i]).join('')}</optgroup><optgroup label="Sur">${F.map((x,i)=>x.t==='Matellini'?hA[i]:'').join('')}</optgroup>`;
+  $('ar').value=S.r;const hp=d.s.map((s,i)=>i<sb(d)?'':`<option value="${i}">${s[0]}${i===d.b?' (arriba)':''}</option>`).slice(0,-1).join('');if($('ap').dataset.h!==hp){$('ap').innerHTML=hp;$('ap').dataset.h=hp}
+  if(S.p>=d.s.length-1)S.p=d.s.length-2;if(S.p<sb(d))S.p=sb(d);$('ap').value=S.p;
+  [0,1].forEach(i=>{const b=$('a'+i);b.textContent=(i?'A estación ':'A ')+(i?f.t:(f.n===f.t?'Av. Naranjal':f.n));b.setAttribute('aria-pressed',S.d===i)});
+  const v=verdict();$('an').hidden=!!(v[3]&&d===dr()&&S.r==='AN-01');const h=`<h2>${v[0]}</h2><p class="eta">${v[1]}</p>${v[2]?`<p class="sub">${v[2]}</p>`:''}`;if($('an').dataset.h!==h){$('an').innerHTML=h;$('an').dataset.h=h}
+  const me=stp(),k=pickS>=0&&pickS!==S.p?d.s[pickS]:null,mi=k?mn((me[1]-k[1])/vel()):0;
+  const hk=!k?`¿Sabes por dónde va el bus? Toca ese paradero en el mapa.${me[2]?' <span style="font-weight:400">Tu paradero está ubicado de forma aproximada.</span>':''}`
+    :`${k[1]<me[1]?`De ${k[0]} a ${me[0]} hay unos ${mi} min.`:`${k[0]} está después de tu paradero.`}<div><button data-a="si">El bus va por aquí</button>${pickS>=sb(d)&&pickS<d.s.length-1?'<button data-a="mi">Subo aquí</button>':''}</div>`;
+  let hh=hk;if(WEB){if(isAsk())hh='Tu celular mandará por qué parte de la ruta va el bus, sin tu nombre. Lo verá cualquiera que use la app. Se apaga cuando toques “Ya bajé”.<div><button data-a="go">Empezar</button><button data-a="no">Cancelar</button></div>';
+    else if(isRide())hh='';else if(!k&&gm)hh=esc(gm)+(opts.length?'<br>También tienes cerca:<div>'+opts.map(o=>`<button data-o="${o.k}|${o.i}">${o.n}, ${o.s}</button>`).join('')+'</div>':'')}
+  $('pa').hidden=isRide()||isAsk();$('pv').hidden=!WEB||isAsk();$('pv').textContent=isRide()?'Ya bajé':'Voy en el bus';$('pv').className=isRide()?'on':'';$('cn').textContent=WEB?netTxt():'';
+  if($('pk').dataset.h!==hh){$('pk').innerHTML=hh;$('pk').dataset.h=hh}
+  $('tr').hidden=S.d!==1;$('tr').textContent=`Seguir en la troncal desde ${f.t}`;
+  const c=at(d,me[1]),la=-11.98-c[1]/110600,lo=-77.06+c[0]/(Math.cos(11.98*Math.PI/180)*111320);
+  $('aT').href=maps('@?api=1&map_action=map&center='+encodeURIComponent(la.toFixed(5)+','+lo.toFixed(5))+'&zoom=15&layer=traffic');
+  const ph=d.s.map((s,i)=>`<button class="row on${i===S.p?' end':''}" data-i="${i}"><i></i><span><b>${s[0]}</b><span>${d.b&&i<d.b?'De subida. ':''}${i===S.p?'Aquí subes':s[1]<me[1]?`Si va por aquí, te llega en ${mn((me[1]-s[1])/vel())} min`:`Llegas ${mn((s[1]-me[1])/vel())} min después de subir`}</span></span></button>`).join('');if($('pl').dataset.h!==ph){$('pl').innerHTML=ph;$('pl').dataset.h=ph}
+  paint();dirty=true};
+
+/* --- mapa --- */
+const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),bx=bg.getContext('2d');
+let V={x:0,y:0,k:.1},dirty=true,W=0,H=0,PR=1,CA=null,LB=[],seenMap=true,vkey='';
+const fit=(all)=>{const d=dr();all=all||!!rt().q;const u=stp()[1],a=all?d.L*.09:Math.max(0,Math.min(u-900,u-2600)),b=all?d.L*.92:Math.min(d.L,u+500);let X=[1e9,-1e9],Y=[1e9,-1e9];for(let i=0;i<=60;i++){const p=at(d,a+(b-a)*i/60);X=[Math.min(X[0],p[0]),Math.max(X[1],p[0])];Y=[Math.min(Y[0],p[1]),Math.max(Y[1],p[1])]}
+  const w=W||340,h=H||320;V.k=Math.min(.35,Math.min((w-(all?92:110))/Math.max(200,X[1]-X[0]),(h-120)/Math.max(200,Y[1]-Y[0])));V.x=(X[0]+X[1])/2;V.y=(Y[0]+Y[1])/2+14/V.k;dirty=true};
+const sx=p=>[(p[0]-V.x)*V.k+W/2,(p[1]-V.y)*V.k+H/2];
+/* en la ruta que sube y baja por las mismas calles, separa los dos sentidos para que no se tapen */
+const OF=8,scr=(d,m)=>{const q=sx(at(d,m));if(!d.b)return q;const a=sx(at(d,m-25)),b=sx(at(d,m+25)),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[q[0]-(b[1]-a[1])/l*OF,q[1]+(b[0]-a[0])/l*OF]};
+const seg=(c,d,a,b)=>{c.beginPath();const n=Math.max(2,Math.ceil((b-a)/20));for(let i=0;i<=n;i++){const q=scr(d,a+(b-a)*i/n);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke()};
+const size=()=>{const r=cv.getBoundingClientRect();PR=Math.min(2,devicePixelRatio||1);if(!r.width)return false;if(Math.round(r.width)!==W||Math.round(r.height)!==H){W=Math.round(r.width);H=Math.round(r.height);for(const c of[cv,bg]){c.width=W*PR;c.height=H*PR}dirty=true}return true};
+const path=(c,p)=>{c.beginPath();p.forEach((q,i)=>{const s=sx(q);i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1])})};
+const FT=(w,s)=>`${w} ${s}px Overpass,"Segoe UI",Roboto,sans-serif`;
+const base=()=>{const c=bx;c.setTransform(PR,0,0,PR,0,0);c.clearRect(0,0,W,H);const boxes=[],hit=(b,m=3)=>boxes.some(q=>b[0]<q[2]+m&&b[2]>q[0]-m&&b[1]<q[3]+m&&b[3]>q[1]-m);
+  c.lineJoin=c.lineCap='round';
+  if(CA){c.save();c.translate(W/2,H/2);c.scale(V.k,V.k);c.translate(-V.x,-V.y);c.strokeStyle='rgba(255,255,255,.17)';c.lineWidth=(V.k>.12?3:1.6)/V.k;c.stroke(CA[0]);c.strokeStyle='rgba(255,255,255,.27)';c.lineWidth=(V.k>.12?5:2.4)/V.k;c.stroke(CA[1]);c.restore()}
+  const f=rt(),d=dr();
+  c.strokeStyle='#fff';c.lineWidth=3;TR.forEach(t=>{c.beginPath();for(let i=0;i<t.length;i+=2){const s=sx([t[i],t[i+1]]);i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1])}c.stroke()});
+  const me=stp(),v=vel();
+  c.strokeStyle='#12173a';c.lineWidth=9;seg(c,d,0,d.L);c.strokeStyle=d.b?'#b7a24a':'rgba(255,210,31,.45)';c.lineWidth=5;seg(c,d,me[1],d.L);
+  c.strokeStyle='#ffd21f';c.lineWidth=6;seg(c,d,0,me[1]);
+  const pts=d.s.map((s,i)=>({i,s,q:scr(d,s[1])})),inn=p=>p.q[0]>-20&&p.q[0]<W+20&&p.q[1]>-20&&p.q[1]<H+20;const far=(p,z,r)=>z.every(o=>Math.hypot(p.q[0]-o.q[0],p.q[1]-o.q[1])>r),bg2=[pts[S.p]];
+  pts.forEach(p=>p.big=false);for(let i=S.p-1;i>=0;i--){const p=pts[i];if(inn(p)&&far(p,bg2,25)){p.big=true;bg2.push(p)}}
+  [...pts].sort((a,b)=>a.big-b.big).forEach(p=>{if(p.i===S.p||!inn(p)||(!p.big&&!far(p,bg2,16)))return;const r=p.big?12:5;c.beginPath();c.arc(p.q[0],p.q[1],r,0,7);c.fillStyle=p.i===pickS?'#fff':p.i<S.p?'#ffd21f':'#fff';c.fill();c.strokeStyle='#12173a';c.lineWidth=p.i===pickS?4:2;c.stroke();boxes.push([p.q[0]-r,p.q[1]-r,p.q[0]+r,p.q[1]+r]);
+    if(p.big){c.fillStyle='#12173a';c.font=FT(800,13);c.textAlign='center';c.textBaseline='middle';c.fillText(mn((me[1]-p.s[1])/v),p.q[0],p.q[1]+1)}});
+  const mq=pts[S.p].q;boxes.push([mq[0]-15,mq[1]-15,mq[0]+15,mq[1]+15],[W-160,H-58,W,H],[0,H-22,125,H]);
+  const tag=(t,q,w,s,r,must)=>{c.font=FT(w,s);const a=c.measureText(t).width;for(const[dx,dy]of[[r+5,0],[-r-5-a,0],[-a/2,-r-10],[-a/2,r+11]]){const b=[q[0]+dx-2,q[1]+dy-s*.6,q[0]+dx+a+2,q[1]+dy+s*.6];if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2||hit(b,1))continue;boxes.push(b);c.textAlign='left';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#10246f';c.strokeText(t,b[0]+2,q[1]+dy+1);c.fillStyle='#fff';c.fillText(t,b[0]+2,q[1]+dy+1);return true}if(must){const x=Math.max(4,Math.min(W-a-6,q[0]-a/2)),y=q[1]-r-14;boxes.push([x-2,y-11,x+a+2,y+11]);c.textAlign='left';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='#10246f';c.strokeText(t,x,y);c.fillStyle='#ffd21f';c.fillText(t,x,y)}return false};
+  tag(me[0],mq,800,17,15,1);if(pickS>=0&&pickS!==S.p&&inn(pts[pickS]))tag(pts[pickS].s[0],pts[pickS].q,800,15,12);
+  const e=scr(d,S.d?d.L:0);if(e[0]>0&&e[0]<W&&e[1]>0&&e[1]<H)tag('Estación '+f.t,e,800,14,8);
+  [...pts].sort((a,b)=>b.big-a.big).forEach(p=>{if(p.i!==S.p&&p.i!==pickS&&inn(p)&&p.s[0]!==f.t&&V.k>.05&&(p.big||far(p,bg2,16)))tag(p.s[0],p.q,600,13,p.big?12:6)});
+  EST.forEach(s=>{if(s[0]===f.t)return;const q=sx([s[1],s[2]]);if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;const b=[q[0]-5,q[1]-5,q[0]+5,q[1]+5];if(hit(b,0))return;c.beginPath();c.arc(q[0],q[1],5,0,7);c.fillStyle='#12173a';c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();boxes.push(b);if(V.k>.045)tag('Est. '+s[0],q,600,13,6)});
+  if(V.k>.075){c.font=FT(400,13);c.fillStyle='rgba(255,255,255,.8)';c.textAlign='center';c.textBaseline='middle';LB.forEach(l=>{const q=sx([l[1],l[2]]),a=c.measureText(l[0]).width/2,r=l[3]*Math.PI/180,X=Math.abs(Math.cos(r))*a+7,Y=Math.abs(Math.sin(r))*a+7,b=[q[0]-X,q[1]-Y,q[0]+X,q[1]+Y];if(b[0]<0||b[2]>W||b[1]<0||b[3]>H||hit(b,2))return;boxes.push(b);c.save();c.translate(q[0],q[1]);c.rotate(r);c.lineWidth=3;c.strokeStyle='#142fa8';c.strokeText(l[0],0,0);c.fillText(l[0],0,0);c.restore()})}
+  HITS=pts};
+let HITS=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const frame=now=>{if(!size())return;if(dirty){base();dirty=false}
+  const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(bg,0,0);c.setTransform(PR,0,0,PR,0,0);
+  const d=dr(),q=scr(d,stp()[1]),R=Math.max(60,Math.min(W,H)*.52);
+  /* barrido del radar */
+  const an=calm?-1:now/2600%1*Math.PI*2;c.save();c.beginPath();c.arc(q[0],q[1],R,0,7);c.clip();
+  if(c.createConicGradient&&!calm){const g=c.createConicGradient(an,q[0],q[1]);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.78,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.3)');c.fillStyle=g;c.fillRect(q[0]-R,q[1]-R,2*R,2*R)}c.restore();
+  c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.35)';[.5,1].forEach(z=>{c.beginPath();c.arc(q[0],q[1],R*z,0,7);c.stroke()});
+  /* mi paradero */
+  const pu=calm?.5:now/1400%1;c.beginPath();c.arc(q[0],q[1],13+pu*13,0,7);c.strokeStyle=`rgba(255,255,255,${.8*(1-pu)})`;c.lineWidth=3;c.stroke();
+  c.beginPath();c.arc(q[0],q[1],12,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=5;c.strokeStyle='#12173a';c.stroke();
+  /* buses avisados */
+  const yo=who();if(yo&&rideM()==null){const p=sx(yo.p);if(p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H){c.beginPath();c.arc(p[0],p[1],8,0,7);c.fillStyle='#5cd0ff';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.font=FT(800,14);c.textAlign='center';c.lineWidth=4;c.strokeStyle='#10246f';c.strokeText('Tú',p[0],p[1]+20);c.fillStyle='#fff';c.fillText('Tú',p[0],p[1]+20)}}
+  buses().forEach(b=>{if(b.out)return;const p=scr(d,b.m),x=Math.max(20,Math.min(W-20,p[0])),y=Math.max(18,Math.min(H-18,p[1]));
+    if(b.live){const z=calm?.5:now/1100%1;c.beginPath();c.arc(x,y,20+z*14,0,7);c.strokeStyle=`rgba(255,210,31,${1-z})`;c.lineWidth=3;c.stroke();const g=b.me?'Tu bus':'En vivo';c.font=FT(800,14);c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#10246f';c.strokeText(g,x,y-23);c.fillStyle='#ffd21f';c.fillText(g,x,y-23)}
+    c.fillStyle=b.live?'#ffd21f':'#fff';c.strokeStyle='#12173a';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(x-18,y-13,36,24,6):c.rect(x-18,y-13,36,24);c.fill();c.stroke();
+    c.fillStyle='#12173a';for(let i=0;i<3;i++)c.fillRect(x-13+i*9.5,y-8,7.5,7);c.beginPath();c.arc(x-9,y+11,4,0,7);c.arc(x+9,y+11,4,0,7);c.fill()})};
+let lt=0;const loop=t=>{requestAnimationFrame(loop);if(S.v!=='A'||document.hidden||!seenMap)return;if(t-lt<(calm&&!dirty?1000:33))return;lt=t;frame(t)};
+
+/* gestos: arrastrar, pellizcar, tocar */
+const PT=new Map();let mv=0,pd=0;const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const zoom=(z,q=[W/2,H/2])=>{const k=Math.max(.02,Math.min(.8,V.k*z)),a=(q[0]-W/2),b=(q[1]-H/2);V.x+=a/V.k-a/k;V.y+=b/V.k-b/k;V.k=k;dirty=true};
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch{}PT.set(e.pointerId,pos(e));if(PT.size===1)mv=0;pd=0};
+cv.onpointermove=e=>{if(!PT.has(e.pointerId))return;const o=PT.get(e.pointerId),n=pos(e);PT.set(e.pointerId,n);if(PT.size===1){mv+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(mv>6){V.x-=(n[0]-o[0])/V.k;V.y-=(n[1]-o[1])/V.k;dirty=true}}
+  else{mv=99;const[a,b]=[...PT.values()],D=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(D/pd,[(a[0]+b[0])/2,(a[1]+b[1])/2]);pd=D}};
+const upP=e=>{if(PT.delete(e.pointerId)&&e.type==='pointerup'&&mv<=6&&!PT.size){const q=pos(e);let b=null;HITS.forEach(p=>{const z=Math.hypot(p.q[0]-q[0],p.q[1]-q[1]);if(z<30&&(!b||z<b.z))b={z,i:p.i}});choose(b?b.i:-1)}pd=0};
+cv.onpointerup=upP;cv.onpointercancel=upP;
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,pos(e))},{passive:false});
+$('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zc').onclick=()=>fit();
+const choose=i=>{if(isRide())return;noAsk();gm='';opts=[];pickS=i===S.p?-1:i;drawA()};
+
+/* avisos */
+const send=(s,dd=S.d)=>{const D=rt().d[dd];if(AV.some(q=>q.id[0]==='a'&&q.r===S.r&&q.d===dd&&q.s===s&&Date.now()-q.t<9e4)){$('ok').hidden=false;$('okt').textContent='Ya lo avisaste hace un momento.';pickS=-1;drawA();return}const t=Date.now(),x={id:'a'+t+Math.random().toString(36).slice(2,6),r:S.r,d:dd,s,t};AV.push(x);keepA();lastId=x.id;pickS=-1;$('ok').hidden=false;$('okt').textContent=S.r==='AN-01'?`Avisaste: ${dd===0||(D.b&&s<D.b)?'sube':'baja'} por ${D.s[s][0]}.`:`Avisaste que pasó por ${D.s[s][0]}.`;drawA();
+  if(WEB)pubA(x);if(db)db.doc('avisos/'+x.id).set({r:x.r,d:x.d,s:x.s,t:x.t}).catch(()=>{$('okt').textContent='El aviso quedó solo en este celular.'})};
+$('pa').onclick=()=>send(S.p);
+$('oku').onclick=()=>{const id=lastId,w=AV.find(x=>x.id===id);if(WEB&&w)pubA(w,true);AV=AV.filter(x=>x.id!==id);keepA();$('ok').hidden=true;if(db)db.doc('avisos/'+id).delete().catch(()=>{});drawA()};
+$('pk').onclick=e=>{const bt=e.target.closest('button'),a=bt?.dataset.a;if(a==='go')startRide();if(a==='no'){noAsk();drawA()}if(bt?.dataset.o){const[k,i]=bt.dataset.o.split('|');S.r=k;S.p=+i;chg()}if(a==='si')send(pickS);if(a==='mi'){S.p=pickS;pickS=-1;save();fit();drawA()}};
+$('pl').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;choose(+b.dataset.i);$('mp').scrollIntoView({block:'center'})};
+listenA=()=>{listenV();const live=new Set();db.collection('avisos').orderBy('t','desc').limit(300).onSnapshot(s=>{const g=s.docs.map(x=>({...x.data(),id:x.id})).filter(okA),ids=new Set(g.map(x=>x.id)),n=Date.now();
+  AV=[...g,...AV.filter(x=>!ids.has(x.id)&&!live.has(x.id)&&(s.metadata.fromCache||n-x.t<864e5))];g.forEach(x=>live.add(x.id));keepA();drawA()},()=>{})};
+
+/* cambios de ruta, sentido y paradero */
+const near=(p,d)=>{let b=sb(d),m=1e9;d.s.slice(0,-1).forEach((s,i)=>{if(i<sb(d))return;const q=at(d,s[1]),z=Math.hypot(q[0]-p[0],q[1]-p[1]);if(z<m){m=z;b=i}});return b};
+const chg=()=>{pickS=-1;gm='';opts=[];noAsk();if(isRide())$('pv').click();netUp();$('ok').hidden=true;save();fit();drawA()};
+$('ar').onchange=e=>{S.r=e.target.value;S.p=sb(dr())||(S.d?Math.floor(dr().s.length/2):0);chg()};
+$('ap').onchange=e=>{S.p=+e.target.value;chg()};
+[0,1].forEach(i=>$('a'+i).onclick=()=>{if(S.d===i)return;const p=at(dr(),stp()[1]);S.d=i;S.p=near(p,dr());chg()});
+$('tr').onclick=()=>{const id=ST.find(x=>x[1]===rt().t)?.[0];if(id){S.fr=id;if(S.to===id)S.to=id==='mat'?'cen':'est';S.ar=false}view('T');pick();scrollTo({top:0})};
+const view=v=>{S.v=v;save();$('vT').hidden=v!=='T';$('vA').hidden=v!=='A';$('mT').hidden=v!=='T';$('mA').hidden=v!=='A';$('tT').setAttribute('aria-pressed',v==='T');$('tA').setAttribute('aria-pressed',v==='A');if(v==='A'){size();if(vkey!=='ok'){vkey='ok';fit()}netUp();drawA()}};
+$('tT').onclick=()=>view('T');$('tA').onclick=()=>view('A');
+new ResizeObserver(()=>{dirty=true}).observe(cv);new IntersectionObserver(e=>{seenMap=e[0].isIntersecting}).observe(cv);
+document.fonts?.ready.then(()=>{dirty=true});
+fetch('calles.json').then(r=>r.json()).then(j=>{const A=new Path2D(),B=new Path2D();j.c.forEach(c=>{const p=c[0]===2?B:A;let x=c[1],y=c[2];p.moveTo(x,y);for(let i=3;i<c.length;i+=2){x+=c[i];y+=c[i+1];p.lineTo(x,y)}});CA=[A,B];LB=j.l;dirty=true}).catch(()=>{});
+/* ===== GPS: ubicarme y "Voy en el bus" (solo en la versión web, con permiso) ===== */
+let U=null,ride0=null,ask=false;const HOY=()=>Date.now();
+const toXY=(la,lo)=>[(lo+77.06)*Math.cos(11.98*Math.PI/180)*111320,-(la+11.98)*110600];
+const say=m=>{gm=m;drawA()};
+const proj=(d,p,near0)=>{let b=null;const Z=turn(d)*d.e-60;for(let i=1;i<d.p.length;i++){if(d.b&&d.c[i]<Z)continue;const a=d.p[i-1],c=d.p[i],L2=(c[0]-a[0])**2+(c[1]-a[1])**2||1e-9,u=Math.max(0,Math.min(1,((p[0]-a[0])*(c[0]-a[0])+(p[1]-a[1])*(c[1]-a[1]))/L2)),z=Math.hypot(a[0]+u*(c[0]-a[0])-p[0],a[1]+u*(c[1]-a[1])-p[1]),m=(d.c[i-1]+u*Math.sqrt(L2))/d.e,s=z+(near0==null?0:Math.min(400,Math.abs(m-near0)*.12));if(!b||s<b.s)b={s,z,m}}return b};
+const mts=z=>z<1000?Math.round(z/10)*10+' m':(z/1000).toFixed(1)+' km';
+const gErr=e=>e.code===1?'No tengo permiso para ver tu ubicación. Actívalo en el candado de la barra del navegador y toca otra vez.':'No encontré tu ubicación. Prueba en un lugar abierto y toca otra vez.';
+const locate=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>{U={p:toXY(p.coords.latitude,p.coords.longitude),a:p.coords.accuracy,t:HOY()};ok(U)},no,{enableHighAccuracy:true,timeout:15000,maximumAge:20000}));
+const closest=()=>F.map(f=>{const d=f.d[S.d];let b=null;d.s.slice(0,-1).forEach((s,i)=>{if(i<sb(d))return;const q=at(d,s[1]),z=Math.hypot(q[0]-U.p[0],q[1]-U.p[1]);if(!b||z<b.z)b={k:f.k,n:f.n,i,s:s[0],z}});return b}).sort((a,b)=>a.z-b.z);
+$('ug').onclick=async()=>{$('ug').textContent='Buscando...';try{await locate();const c=closest(),b=c[0];if(b.z<1500){S.r=b.k;S.p=b.i;pickS=-1;save();fit();opts=c.slice(1).filter(x=>x.z<450).slice(0,3);say(`Estás a ${mts(b.z)} de ${b.s}, en la ruta ${b.n}.`)}else say(`No hay alimentadores cerca. El más próximo es ${b.s}, a ${mts(b.z)}.`)}catch(e){say(gErr(e))}$('ug').textContent='Usar mi ubicación'};
+$('ut').onclick=async()=>{const b=$('ut');b.textContent='Buscando...';try{await locate();const g=EST.map(e=>({e,z:Math.hypot(e[1]-U.p[0],e[2]-U.p[1])})).sort((x,y)=>x.z-y.z);for(const x of g){const id=ST.find(s=>nrm(s[1])===nrm(x.e[0]))?.[0];if(id){S.fr=id;if(S.to===id)S.to=id==='est'?'cen':'est';pick();b.textContent=`Estación más cercana: ${mts(x.z)}. Volver a buscar`;return}}}catch(e){b.textContent=gErr(e);return}b.textContent='Usar mi ubicación'};
+const nrm=s=>s.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase().replace(/^estacion/,'');
+
+/* --- mensajes en vivo entre celulares (MQTT sobre WebSocket) --- */
+const RAIZ='salgoya-lima/v1/',SERV=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],te=new TextEncoder(),td8=new TextDecoder();
+const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]},pkt=(h,b)=>{const o=[h];let n=b.length;do{let x=n%128;n=n>>7;if(n)x|=128;o.push(x)}while(n);return new Uint8Array([...o,...b])};
+const NET=SERV.map(url=>({url,ws:null,on:false,w:2000,buf:new Uint8Array(0)}));
+const wantNet=()=>WEB&&(!document.hidden||ride0)&&(S.v==='A'||ride0);
+const subs=n=>n.on&&n.ws.send(pkt(0x82,[0,1,...str(RAIZ+S.r+'/#'),0]));
+const open=n=>{if(n.ws||!wantNet())return;let w;try{w=new WebSocket(n.url,'mqtt')}catch{return}n.ws=w;w.binaryType='arraybuffer';n.buf=new Uint8Array(0);
+  w.onopen=()=>w.send(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('sy'+Math.random().toString(36).slice(2,12))]));
+  w.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(n.buf.length+a.length);b.set(n.buf);b.set(a,n.buf.length);let i=0;
+    for(;;){let q=i+1,m=1,L=0,x;if(q>=b.length)break;do{if(q>=b.length){x=-1;break}x=b[q++];L+=(x&127)*m;m*=128}while(x&128);if(x===-1||q+L>b.length)break;const h=b[i]>>4,z=b.subarray(q,q+L);i=q+L;
+      if(h===2&&z[1]===0){n.on=true;n.w=2000;subs(n);drawA()}
+      if(h===3){const t=(z[0]<<8)+z[1],o=2+t+((b[0]>>1)&3?2:0);try{got(td8.decode(z.subarray(2,2+t)),td8.decode(z.subarray(o)))}catch{}}}
+    n.buf=b.slice(i)};
+  w.onclose=()=>{const was=n.on;n.ws=null;n.on=false;if(was)drawA();setTimeout(()=>open(n),n.w);n.w=Math.min(60000,n.w*2)};w.onerror=()=>{}};
+const pub=(t,o,keep)=>{const b=[...str(RAIZ+t),...(o===''?[]:te.encode(JSON.stringify(o)))];NET.forEach(n=>{if(n.on)try{n.ws.send(pkt(keep?0x31:0x30,b))}catch{}})};
+rest=l=>{if(!l)return;const D=F.find(f=>f.k===l.r)?.d[l.d];if(!D||l.m>D.L-90)return;let i=0;D.s.forEach((q,z)=>{if(q[1]<=l.m)i=z});const t=l.t-Math.max(0,l.m-D.s[i][1])/vel()*6e4;AV.push({id:'l'+l.id+'x',r:l.r,d:l.d,s:i,t});keepA()};
+const got=(t,x)=>{if(!t.startsWith(RAIZ)||x.length>200||!x)return;const[r,d0,k,id]=t.slice(RAIZ.length).split('/'),d=+d0,f=F.find(f=>f.k===r),D=f?.d[d];if(!D)return;const o=JSON.parse(x),n=HOY();
+  if(k==='aviso'){const s=+o.s,z=+o.t,a={id:`n${r}${d}${s}${z}`,r,d,s,t:z};if(!okA(a)||z>n+6e4||n-z>72e5||AV.some(q=>q.r===r&&q.d===d&&q.s===s&&Math.abs(q.t-z)<2000))return;AV.push(a);keepA();drawA()}
+  if(k==='bus'&&/^[a-z0-9]{6,12}$/.test(id||'')){if(ride0&&ride0.id===id)return;if(o.x){if(o.x===1)rest(LV.get(id));LV.delete(id);drawA();return}const m=+o.m,z=+o.t,v=Math.max(0,Math.min(1000,+o.v||0));if(!(m>=0&&m<=D.L+50)||!(Math.abs(n-z)<18e4))return;const p=LV.get(id);if(p&&p.t>=z)return;if(LV.size>60&&!p)return;
+    if(r===S.r&&(d===S.d||(dr().b&&d===0))){const u=stp()[1];if(p&&p.m<u&&m>=u&&!AV.some(q=>q.r===r&&q.d===d&&Math.abs(q.t-z)<12e4)){AV.push({id:'l'+id+S.p,r,d:S.d,s:S.p,t:z});keepA()}}
+    LV.set(id,{id,r,d,m,t:z,v});drawA()}};
+if(WEB){setInterval(()=>NET.forEach(n=>{if(n.on)try{n.ws.send(new Uint8Array([0xC0,0]))}catch{}}),30000);setInterval(()=>NET.forEach(open),5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){NET.forEach(n=>{n.w=2000;open(n)});if(ride0)awake()}})}
+netUp=()=>{NET.forEach(n=>{open(n);subs(n)})};
+netTxt=()=>{if(ride0)return NET.some(n=>n.on)?'Los demás ya ven tu bus.':'Sin conexión: tu bus todavía no sale en el radar de los demás.';const a=[...LV.values()].filter(l=>l.r===S.r&&(l.d===S.d||(dr().b&&l.d===0))&&HOY()-l.t<18e4).length;return!NET.some(n=>n.on)?'Conectando el radar...':a?`${a} bus${a>1?'es':''} en vivo ahora`:'Radar conectado. Nadie va compartiendo en esta ruta.'};
+
+/* --- voy en el bus --- */
+let wl=null,wid=0;const awake=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch{}};
+const stopRide=m=>{if(!ride0)return;pub(`${S.r}/${S.d}/bus/${ride0.id}`,{x:1});navigator.geolocation.clearWatch(wid);try{wl?.release()}catch{}ride0=null;say(m||'Listo, dejaste de compartir. ¡Gracias!')};
+const fix=p=>{if(!ride0)return;const n=HOY(),q=toXY(p.coords.latitude,p.coords.longitude);U={p:q,a:p.coords.accuracy,t:n};if(p.coords.accuracy>120)return;
+  const R=ride0,z=proj(dr(),q,R.m);
+  if(z.z>150){R.off=R.off||n;if(n-R.off>18e4)stopRide('Dejé de compartir porque te alejaste de la ruta.');else drawA();return}R.off=0;
+  const o=proj(rt().d[1-S.d],q,R.o);
+  if(R.m0==null){R.m0=z.m;R.o0=o.m}
+  else if(z.m<R.m0-250&&o.m>R.o0+200){const old=S.d;pub(`${S.r}/${old}/bus/${R.id}`,{x:2});S.d=1-old;S.p=near(at(rt().d[old],stp()[1]),dr());R.m=o.m;R.o=z.m;R.m0=o.m;R.o0=z.m;R.v=null;R.t=n;save();fit();say('Vas en el otro sentido, ya lo corregí.');return}
+  if(R.t&&n-R.t>=4000){const v=Math.max(0,(z.m-R.m)/((n-R.t)/6e4));R.v=R.v==null?v:R.v*.7+v*.3}
+  if(!R.t||n-R.t>=4000){R.m=z.m;R.o=o.m;R.t=n}
+  if(n-(R.s||0)>=9000){R.s=n;pub(`${S.r}/${S.d}/bus/${R.id}`,{m:Math.round(R.m),t:n,v:Math.round(R.v??vel())})}
+  if(R.m>dr().L-90){stopRide(`Llegaste a ${dr().to}. Ya no compartes tu ubicación.`);return}
+  if(n-R.i>9e6){stopRide('Dejé de compartir porque pasó mucho tiempo.');return}
+  drawA();if(!R.c){R.c=1;V.k=Math.max(V.k,.12)}const c=at(dr(),R.m);V.x=c[0];V.y=c[1];dirty=true};
+startRide=()=>{ask=false;ride0={id:Math.random().toString(36).slice(2,10).padEnd(8,'0'),i:HOY(),m:null,o:null,v:null};gm='';awake();netUp();wid=navigator.geolocation.watchPosition(fix,e=>{if(e.code===1)stopRide(gErr(e))},{enableHighAccuracy:true,maximumAge:3000,timeout:30000});drawA()};
+$('pv').onclick=()=>{if(ride0)stopRide();else{ask=true;gm='';drawA();$('pk').scrollIntoView({block:'nearest'})}};
+rideV=()=>{if(!ride0)return null;const R=ride0,d=dr();if(R.m==null)return['Buscando tu bus','Esperando la señal del GPS.','Ponte cerca de la ventana.'];if(R.off)return['Fuera de la ruta',`Estás lejos del recorrido de ${rt().n}.`,'Si es otra ruta, toca “Ya bajé” y cámbiala.'];
+  const v=R.v==null?vel():Math.max(vel()*.5,(R.v+vel())/2),nx=d.s.find(s=>s[1]>R.m+30);return[`Llegas en ${mn((d.L-R.m)/v)} min`,`A ${d.to}. Sigue: ${nx?nx[0]:d.to}.`,'Compartiendo tu bus en vivo. Deja la pantalla prendida.']};
+isRide=()=>!!ride0;isAsk=()=>ask;noAsk=()=>{ask=false};who=()=>U&&HOY()-U.t<6e5?U:null;rideM=()=>ride0&&ride0.m!=null&&!ride0.off?ride0.m:null;
+pubA=(x,del)=>pub(`${x.r}/${x.d}/aviso`,del?'':{s:x.s,t:x.t},true);
+$('inv').onclick=async()=>{const u=location.href.split('#')[0],t='Avísame por dónde va el alimentador con esta app: ';try{if(navigator.share)await navigator.share({title:'¿Salgo ya?',text:t,url:u});else{await navigator.clipboard.writeText(t+u);$('inv').textContent='Enlace copiado'}}catch{}};
+navigator.permissions?.query({name:'geolocation'}).then(p=>{if(WEB&&p.state==='granted')locate().then(()=>{dirty=true}).catch(()=>{})}).catch(()=>{});
+
+/* ===== HORAS DE SUBIDA Y BAJADA (Tahuantinsuyo) =====
+   S = el bus llega arriba, a Mascaypacha. B = el bus sale de Mascaypacha para bajar. */
+const RH='AN-01',fH=F.find(f=>f.k===RH),ZT=turn(fH.d[1]),LT=fH.d[1].L,VK=KEY+'.vistos';let VI=[],hy='';
+const okV=x=>x&&(x.k==='S'||x.k==='B')&&Number.isInteger(x.m)&&x.m>=0&&x.m<1440&&'VAD'.includes(x.y)&&x.y.length===1;
+try{VI=JSON.parse(localStorage.getItem(VK)||'[{"id":"h1","k":"S","m":416,"y":"V"},{"id":"h2","k":"S","m":475,"y":"V"}]').filter(okV)}catch{}
+const keepV=()=>{try{localStorage.setItem(VK,JSON.stringify(VI))}catch{}};
+/* cada cuánto pasa: V lunes a viernes, A sábado (visto el 26/12), D domingo (estimado) */
+const pk=(y,m)=>y==='V'&&((m>=360&&m<540)||(m>=1020&&m<1200))?'P':y;
+const base0=c=>({P:9,V:15,A:19,D:30})[c];
+/* con 4 intervalos apuntados o más, usa la mediana de lo apuntado en vez del supuesto */
+let lk=null,lv={};const learn=()=>{const r=topR();if(lk===r)return lv;lk=r;const g={};for(const k of'SB'){const z=r.filter(q=>q.k===k&&q.x.id[0]==='a');for(let i=1;i<z.length;i++){const w=(z[i].t-z[i-1].t)/6e4;if(w<3||w>60)continue;const d=new Date(new Date(z[i].t).toLocaleString('en-US',{timeZone:'America/Lima'}));(g[pk(grpD(d),minD(d))]??=[]).push(w)}}lv={};for(const c in g)if(g[c].length>=4){const a=g[c].sort((x,y)=>x-y),n=a.length;lv[c]=Math.max(4,Math.round((a[(n-1)>>1]+a[n>>1])/2))}return lv};
+const ivAt=(y,m)=>{const c=pk(y,m);return learn()[c]||base0(c)};
+const grpD=d=>({D:'D',S:'A',V:'V'})[typ(d)],minD=d=>d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+/* tramo de arriba medido el 26/12: 1 min de Vilcanota a Mascaypacha y 1 min de Mascaypacha a Cusihuallar */
+const PV=fH.d[1].s[7][1],PC=fH.d[1].s[9][1],toTop=(p,v)=>p>=PV?(ZT-p)/(ZT-PV):1+(PV-p)/v,fromTop=(p,v)=>p<=PC?(p-ZT)/(PC-ZT):1+(p-PC)/v;
+const upT=(m,y)=>toTop(0,velAt(m,y)),dnT=(m,y,to)=>fromTop(to,velAt(m,y));
+/* cada aviso, llevado a la hora en que el bus está arriba */
+let tR=null,tK=null;const topR=()=>{const k=AV.map(x=>x.id).join();if(k!==tK){tK=k;tR=topR0()}return tR};
+const topR0=()=>AV.filter(x=>x.r===RH).map(x=>{const d=new Date(new Date(x.t).toLocaleString('en-US',{timeZone:'America/Lima'})),m=minD(d),y=typ(d),p=fH.d[x.d].s[x.s][1],up=x.d===0||p<ZT-5;return{k:up?'S':'B',t:x.t+(up?toTop(p,velAt(m,y)):-fromTop(Math.max(p,ZT),velAt(m,y)))*6e4,x}}).sort((a,b)=>a.t-b.t);
+waitM=()=>{const r=topR(),g=[];for(let i=1;i<r.length;i++)if(r[i-1].k==='S'&&r[i].k==='B'){const w=(r[i].t-r[i-1].t)/6e4;if(w>=0&&w<=20)g.push(w)}return g.length?avg(g):1};
+const seenH=y=>{const o=VI.filter(v=>v.y===y).map(v=>({k:v.k,m:v.m}));for(const k of'SB'){const z=topR().filter(r=>r.k===k).map(r=>{const d=new Date(new Date(r.t).toLocaleString('en-US',{timeZone:'America/Lima'}));return{y:grpD(d),m:minD(d),f:iso(d)}}).filter(r=>r.y===y).sort((a,b)=>a.m-b.m);let c=[];const end=()=>{if(new Set(c.map(q=>q.f)).size>=2){const m=Math.round(avg(c.map(q=>q.m)));if(!o.some(q=>q.k===k&&Math.abs(q.m-m)<5))o.push({k,m})}c=[]};z.forEach(r=>{if(c.length&&r.m-c[0].m>6)end();c.push(r)});end()}return o};
+const timesH=(k,y)=>{const D=y==='D',o=[];for(let m=k==='B'?300:330;m<=(k==='B'?(D?1350:1410):(D?1380:1440));m+=ivAt(y,m))o.push({m:k==='B'?m:Math.round(m+upT(m,y))});
+  const s=seenH(y).filter(v=>v.k===k);return[...o.filter(a=>!s.some(b=>Math.abs(b.m-a.m)<5)),...s.map(v=>({m:v.m,v:1}))].sort((a,b)=>a.m-b.m)};
+const nextH=k=>{const n=lima(),m=minD(n),now=Date.now(),y=grpD(n),iv=ivAt(y,m),r=topR(),a=r.filter(q=>q.k===k&&now-q.t<45*6e4).at(-1),c=[];
+  if(a){let t=a.t;while(t<=now+1e3)t+=iv*6e4;c.push({in:(t-now)/6e4,src:'Según el último aviso'})}
+  if(k==='B'){const s=r.filter(q=>q.k==='S'&&now-q.t<20*6e4).at(-1);if(s&&!r.some(q=>q.k==='B'&&q.t>s.t)){const t=Math.max(now,s.t+waitM()*6e4);c.length=0;c.push({in:(t-now)/6e4,src:'Es el que acaba de subir'})}}
+  LV.forEach(l=>{if(l.r!==RH||now-l.t>18e4)return;if(k==='S'&&l.d===0&&l.m<ZT)c.unshift({in:(ZT-l.m)/Math.max(100,(l.v+vel())/2),src:'En vivo'})});
+  if(c.length)return{...c[0],m:m+c[0].in};
+  for(let q=0;q<3;q++){const d=day(iso(n),q),z=timesH(k,grpD(d)).find(t=>q||t.m>=m-.5);if(z)return{in:z.m-m+q*1440,m:z.m,v:z.v,q,src:z.v?'Tú lo viste a esta hora':''}}return null};
+const inT=x0=>{const x=Math.round(x0);return x<1?'ahora':x<60?`en ${x} min`:`en ${Math.floor(x/60)} h${x%60?` ${x%60} min`:''}`};
+const drawH=()=>{const on=S.r===RH&&!isRide();$('hs').hidden=!on;$('dH').hidden=S.r!==RH;$('pS').hidden=$('pB').hidden=S.r!==RH||isRide()||isAsk();if(S.r===RH)$('pa').hidden=true;if(S.r!==RH)return;
+  const y=typ(lima()),card=(k,t)=>{const x=nextH(k);if(!x)return'';const up=k==='S',p=stp(),to=x.q===1?' de mañana':'';
+    const l=up?`Sale de Naranjal ${short(x.m-upT(x.m,y))}`:`Llega a Naranjal ${short(x.m+dnT(x.m,y,LT))}`;
+    const e=up&&S.d===0&&S.p>0?`Pasa por ${p[0]} ${short(x.m-toTop(p[1],velAt(x.m,y)))}`:!up&&S.d===1&&S.p>fH.d[1].b?`Pasa por ${p[0]} ${short(x.m+dnT(x.m,y,p[1]))}`:'';
+    return`<div class="h${k}"><b>${up?'↑ Sube':'↓ Baja'}</b><small>${up?'Llega arriba':'Sale de arriba'}</small><strong>${short(x.m)}</strong><em>${x.q?(hhmm(x.m).includes('a')?'a. m.':'p. m.')+to:inT(x.in)}</em>${e?`<span><u>${e}</u></span>`:''}<span>${l}</span>${x.src?`<i>${x.src}</i>`:''}</div>`};
+  const h=card('S')+card('B')+`<p>Horas aproximadas, no oficiales: calculo 1 bus cada ${ivAt(grpD(lima()),minD(lima()))} min a esta hora.</p>`;if($('hs').dataset.h!==h){$('hs').innerHTML=h;$('hs').dataset.h=h}
+  if(!hy)hy=grpD(lima());$('hV').setAttribute('aria-pressed',hy==='V');$('hA').setAttribute('aria-pressed',hy==='A');$('hD').setAttribute('aria-pressed',hy==='D');
+  const A=timesH('S',hy),B=timesH('B',hy),nh=hy===grpD(lima())?lima().getHours():-1,cel=(z,q)=>z.filter(t=>Math.floor(t.m/60)===q).map(t=>t.v?`<mark>:${p2(t.m%60)}</mark>`:`:${p2(t.m%60)}`).join(' ')||'–';let tb='';
+  for(let q=5;q<=24;q++){if(!A.some(t=>Math.floor(t.m/60)===q)&&!B.some(t=>Math.floor(t.m/60)===q))continue;tb+=`<tr${q===nh?' class="n"':''}><th scope="row">${q%12||12} ${q<12||q===24?'a. m.':'p. m.'}</th><td>${cel(A,q)}</td><td>${cel(B,q)}</td></tr>`}
+  if($('tb').dataset.h!==tb){$('tb').innerHTML=tb;$('tb').dataset.h=tb}
+  const vl=VI.filter(v=>v.y===hy).sort((a,b)=>a.m-b.m).map(v=>`<li><span>${v.k==='S'?'Sube':'Baja'} a las ${hhmm(v.m)}</span><button class="txt" data-v="${esc(v.id)}">Borrar</button></li>`).join('');if($('vl').dataset.h!==vl){$('vl').innerHTML=vl;$('vl').dataset.h=vl}
+  const L=learn(),de=c=>`${L[c]||base0(c)} min${L[c]?' (según tus apuntes)':''}`;
+  $('hn').textContent=(hy==='V'?`Calculado: 1 cada ${de('P')} en hora punta (6 a 9 a. m. y 5 a 8 p. m.) y 1 cada ${de('V')} el resto del día.`:`Calculado: 1 cada ${de(hy)}.${hy==='D'&&!L.D?' Puede demorar hasta 1 hora.':''}`)+' No es un horario oficial.';drawP()};
+const hora=t=>new Date(new Date(t).toLocaleString('en-US',{timeZone:'America/Lima'})),propios=()=>AV.filter(x=>x.r===RH&&x.id[0]==='a').sort((a,b)=>b.t-a.t);
+const drawP=()=>{const z=propios();$('pn').textContent=z.length?`Llevas ${z.length} apunte${z.length>1?'s':''}.`:'Todavía no tienes apuntes.';$('pc').hidden=!z.length;if(!$('pf').value)$('pf').value=iso(lima());
+  const h=z.slice(0,30).map(x=>{const d=hora(x.t);return`<li><span><b>${x.d===0?'↑ Subió':'↓ Bajó'} ${hhmm(minD(d))}</b><br>${d.toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})}, en ${fH.d[x.d].s[x.s][0]}</span><button class="txt" data-p="${esc(x.id)}">Borrar</button></li>`}).join('');if($('pl2').dataset.h!==h){$('pl2').innerHTML=h;$('pl2').dataset.h=h}};
+$('hA').onclick=()=>{hy='A';drawH()};$('hV').onclick=()=>{hy='V';drawH()};$('hD').onclick=()=>{hy='D';drawH()};
+const addV=k=>{const t=$('ht').value;if(!t){$('hm').textContent='Primero pon la hora.';return}const[a,b]=t.split(':').map(Number),m=a*60+b;if(VI.some(v=>v.k===k&&v.y===hy&&v.m===m)){$('hm').textContent='Esa hora ya está en la lista.';return}
+  const x={id:'h'+Date.now()+Math.random().toString(36).slice(2,6),k,m,y:hy};VI.push(x);keepV();$('hm').textContent=`Guardado: ${k==='S'?'sube':'baja'} a las ${hhmm(m)}`;$('ht').value='';drawH();if(db)db.doc('vistos/'+x.id).set({k:x.k,m:x.m,y:x.y}).catch(()=>{$('hm').textContent='Se guardó solo en este celular.'})};
+$('hS').onclick=()=>addV('S');$('hB').onclick=()=>addV('B');
+$('vl').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const id=b.dataset.v;VI=VI.filter(v=>v.id!==id);keepV();drawH();if(db)db.doc('vistos/'+id).delete().catch(()=>{})};
+listenV=()=>{const live=new Set();db.collection('vistos').onSnapshot(s=>{const g=s.docs.map(x=>({...x.data(),id:x.id})).filter(okV),ids=new Set(g.map(x=>x.id));VI=[...g,...VI.filter(x=>!ids.has(x.id)&&!live.has(x.id)&&s.metadata.fromCache)];g.forEach(x=>live.add(x.id));keepV();drawH()},()=>{})};
+/* botones: subió uno / bajó uno, en el paradero elegido o el más cercano del otro sentido */
+const idxH=k=>{const d=k==='S'?0:1,D=fH.d[d];let s=S.p;if(S.d!==d){const p=at(dr(),stp()[1]);let b=1e9;D.s.forEach((q,i)=>{if(d===1&&(i<D.b||i===D.s.length-1))return;const w=at(D,q[1]),z=Math.hypot(w[0]-p[0],w[1]-p[1]);if(z<b){b=z;s=i}})}return[s,d]},markH=k=>send(...idxH(k));
+$('pS').onclick=()=>markH('S');$('pB').onclick=()=>markH('B');
+paint=drawH;
+
+/* mis apuntes: agregar una hora pasada, borrar y copiar */
+const addP=k=>{const f=$('pf').value,h=$('ph').value;if(!f||!h){$('pm').textContent='Pon la fecha y la hora.';return}const t=Date.parse(`${f}T${h}:00-05:00`);if(!(t<=Date.now()+6e4)){$('pm').textContent='Esa hora todavía no pasa.';return}
+  const[i,d]=idxH(k);if(AV.some(q=>q.r===RH&&q.d===d&&Math.abs(q.t-t)<9e4)){$('pm').textContent='Ya tienes ese apunte.';return}const x={id:'a'+t+Math.random().toString(36).slice(2,6),r:RH,d,s:i,t};AV.push(x);keepA();$('ph').value='';$('pm').textContent=`Apuntado: ${k==='S'?'subió':'bajó'} a las ${hhmm(minD(hora(t)))}`;drawA();if(db)db.doc('avisos/'+x.id).set({r:x.r,d,s:i,t}).catch(()=>{$('pm').textContent='Se guardó solo en este celular.'})};
+$('p1').onclick=()=>addP('S');$('p2').onclick=()=>addP('B');
+$('pl2').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!b.dataset.y){b.dataset.y=1;b.textContent='¿Seguro?';return}const id=b.dataset.p;AV=AV.filter(x=>x.id!==id);keepA();drawA();if(db)db.doc('avisos/'+id).delete().catch(()=>{})};
+$('pc').onclick=async()=>{const t='Mis apuntes de Tahuantinsuyo:\n'+propios().reverse().map(x=>{const d=hora(x.t);return`${iso(d)} ${p2(d.getHours())}:${p2(d.getMinutes())} ${x.d===0?'subió':'bajó'} en ${fH.d[x.d].s[x.s][0]}`}).join('\n');try{await navigator.clipboard.writeText(t);$('pc').textContent='Copiado. Pégalo en el chat'}catch{$('pc').textContent='No se pudo copiar'}setTimeout(()=>$('pc').textContent='Copiar para pasarle a Claude',3000)};
+
+view(S.v==='A'?'A':'T');requestAnimationFrame(loop);setInterval(()=>{if(S.v==='A'&&!document.hidden){drawA()}},WEB?5000:15000);
+
+}
+
+(async()=>{try{const c=window.claude;if(!c?.use)return note('Tus viajes se guardan en este celular.');
+  const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(d){db=d;listenA()}const id=u&&await u.id();if(!d||!id)return note('Tus viajes se guardan en este celular.');
+  col='data/users/'+id;const s=await d.collection(col).get();ready=true;
+  const got=s.docs.map(x=>({...x.data(),id:x.id,p:0})).filter(x=>typeof x.t0==='number');const pend=rows.filter(x=>x.p||(s.metadata?.fromCache&&!got.some(g=>g.id===x.id)));
+  rows=[...got.filter(g=>!pend.some(q=>q.id===g.id)),...pend];pend.forEach(push);loc();note('Tus viajes se guardan en tu cuenta y solo los ves tú.');drawReg();draw();
+}catch{note('Tus viajes se guardan en este celular.')}})();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>{let e=null;const b=document.getElementById("ins");addEventListener("beforeinstallprompt",x=>{x.preventDefault();e=x;b.hidden=false});b.onclick=()=>{e&&e.prompt();b.hidden=true}}</script>
+</body>
+</html>
