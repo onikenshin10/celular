@@ -81,6 +81,14 @@ a,button,select,input{min-height:44px}:focus-visible{outline:3px solid var(--y);
 #pk div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 #pk button{border-radius:12px;font-weight:600;padding:6px 10px;line-height:1.2;border:2px solid #fff;background:transparent;color:#fff}
 #pk button:first-child{background:#fff;color:#12173a}
+#sm{margin:12px 0;font-size:15px;line-height:1.3}#sm>b{font-size:17px}#sm p{margin-top:4px}
+#sm div{display:flex;align-items:center;gap:8px;border-top:1px solid rgb(255 255 255/.3);padding:8px 0;margin-top:8px}#sm div+div{margin-top:0}#sm span{flex:1}#sm .bs{width:36px;height:29px;--bw:#1d3fd1}#sm .d .bs{color:#ffd21f}
+#sm button{background:transparent;border:2px solid #fff;color:#fff;border-radius:10px;font-weight:600;font-size:15px;min-height:44px;padding:4px 12px}
+#co{width:100%;margin-top:10px;background:transparent;border:2px solid #fff;color:#fff;border-radius:12px;font-weight:600;min-height:48px}
+#cf{background:#fff;color:#12173a;color-scheme:light;border-radius:14px;padding:14px;margin-top:12px;scroll-margin:20px}#cf>b{font-size:18px}
+#cf .cs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}#cf label{display:block;font-size:14px;margin-top:10px}#cf .cs label{margin:0}
+#cf select,#cf input{display:block;width:100%;min-width:0;font:inherit;font-size:16px;font-weight:600;min-height:46px;border:1px solid #c5cbe2;border-radius:10px;background:#fff;color:#12173a;padding:6px 8px;margin-top:3px}
+#cf button{min-height:48px;border-radius:10px;border:1px solid #c5cbe2;background:#fff;color:#1d3fd1;font-weight:700}#cf button[aria-pressed=true]{background:#1d3fd1;color:#fff;border-color:#1d3fd1}#cf #cg{background:#ffd21f;color:#12173a;border:0;font-weight:800}#pm{font-size:15px;margin-top:8px;font-weight:600}#pm:empty{display:none}
 #cn{font-size:15px;margin-top:8px}#cn:empty{display:none}
 .bt{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:10px}
 #pv{background:#fff;color:#12173a;border:0;border-radius:14px;font-weight:800;font-size:19px;min-height:58px;padding:4px 10px}#pv.on{background:var(--y)}
@@ -123,9 +131,17 @@ a,button,select,input{min-height:44px}:focus-visible{outline:3px solid var(--y);
     <div id="mp"><canvas id="cv" role="img" aria-label="Mapa de la ruta con sus paraderos y los buses avisados"></canvas>
       <div class="z"><button id="zi" aria-label="Acercar el mapa">+</button><button id="zo" aria-label="Alejar el mapa">−</button><button id="zc" aria-label="Volver a mi paradero"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M11 0v6M11 16v6M0 11h6M16 11h6"/></svg></button></div>
       <small>© OpenStreetMap</small></div>
+    <div id="sm" hidden></div>
     <p id="cn"></p>
     <div id="pk"></div>
     <div class="bt"><button id="pa">Acaba de pasar uno</button><button id="pS" hidden>↑ Subió uno</button><button id="pB" hidden>↓ Bajó uno</button><button id="pv" hidden>Voy en el bus</button></div>
+    <button id="co" hidden>Lo vi en otro paradero u hora</button>
+    <div id="cf" hidden><b>¿Por dónde iba el bus?</b>
+      <div class="cs"><button id="cU">↑ Subiendo</button><button id="cD">↓ Bajando</button></div>
+      <label>Paradero<select id="cs"></select></label>
+      <div class="cs"><label>Hora<input type="time" id="ph"></label><label>Día<input type="date" id="pf"></label></div>
+      <p id="pm" aria-live="polite"></p>
+      <div class="cs"><button id="cg">Guardar</button><button id="cx">Cancelar</button></div></div>
     <div id="ok" hidden><span id="okt"></span><button id="oku">Deshacer</button></div>
     <div class="go">
       <a target="_blank" rel="noopener" href="https://www.turuta.org/">Abrir TuRuta</a>
@@ -171,7 +187,7 @@ details[open] summary::after{transform:rotate(225deg);margin-top:6px}
 </div>
 <div id="mA" hidden>
 <style>#dH table{border-collapse:collapse;width:100%;margin:10px 0}#dH th,#dH td{text-align:start;padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums;font-size:16px;line-height:1.5}#dH tbody th{white-space:nowrap;font-weight:800;width:76px}#dH .n{background:light-dark(#fff3b0,#3a3515)}#dH .n th{padding-left:6px}#dH mark{background:var(--y);color:var(--yi);border-radius:6px;padding:2px 5px;font-weight:800}
-.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}.ad{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin:8px 0}.ad input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}.qh{display:flex;align-items:center;gap:10px;margin:12px 0}.qh input{font:inherit;font-weight:700;font-size:1.25rem;padding:10px 12px;border:1px solid #d3d8ea;border-radius:10px;flex:1;min-width:0;background:#fff;color:inherit}#qr{background:#ffd21f;color:#101540;border-radius:14px;padding:14px 16px}#qr small{display:block;font-size:1rem}#qr strong{display:block;font-size:2.1rem;line-height:1.15;margin:2px 0 6px}#qr ul{margin:0;padding-left:18px}#qr li{margin:4px 0}#dT{margin-top:14px}#tb>div{padding:12px 0;border-top:1px solid #d3d8ea}#tb h3{margin:0 0 6px;font-size:1rem}#tb p{display:grid;grid-template-columns:72px 1fr;margin:6px 0;font-variant-numeric:tabular-nums}#tb i{font-style:normal;display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px 4px}#tb mark{justify-self:start;margin:-1px 0 -1px -4px;padding:1px 4px}#tb .n{background:#eef1ff;margin:0 -8px;padding:12px 8px;border-radius:10px}#vl,#pl2{list-style:none;padding:0;margin:0}#pl2{margin-top:14px}#vl li,#pl2 li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}</style>
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}.ad{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin:8px 0}.ad input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}.qh{display:flex;align-items:center;gap:10px;margin:12px 0}.qh input{font:inherit;font-weight:700;font-size:1.25rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;flex:1;min-width:0;background:var(--bg);color:inherit}#qr{background:#ffd21f;color:#101540;border-radius:14px;padding:14px 16px}#qr small{display:block;font-size:1rem}#qr strong{display:block;font-size:2.1rem;line-height:1.15;margin:2px 0 6px}#qr ul{margin:0;padding-left:18px}#qr li{margin:4px 0}#dT{margin-top:14px}#tb>div{padding:12px 0;border-top:1px solid var(--line)}.bs{width:27px;height:22px;flex:none;vertical-align:-4px;margin-inline-end:6px}#hs .hB{--bw:#ffd21f}#hn p{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border-top:1px solid var(--line);padding:8px 0;margin:0}#hn{--bw:var(--bg);margin:6px 0}#hn em{font-style:normal;grid-column:1/-1}#tb h3{margin:0 0 6px;font-size:1rem}#tb p{display:grid;grid-template-columns:72px 1fr;margin:6px 0;font-variant-numeric:tabular-nums}#tb i{font-style:normal;display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px 4px}#tb mark{justify-self:start;margin:-1px 0 -1px -4px;padding:1px 4px}#tb .n{background:light-dark(#eef1ff,#26305e);margin:0 -8px;padding:12px 8px;border-radius:10px}#vl,#pl2{list-style:none;padding:0;margin:0}#pl2{margin-top:14px}#vl li,#pl2 li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}</style>
 <details id="dH" open><summary>¿A qué hora lo tomo?</summary><div class="in">
 <div class="sg"><button class="txt" id="hV">Lun a vie</button><button class="txt" id="hA">Sábado</button><button class="txt" id="hD">Domingo</button></div>
 <p style="margin-top:16px"><b>¿Qué hora te sirve?</b></p>
@@ -179,18 +195,18 @@ details[open] summary::after{transform:rotate(225deg);margin-top:6px}
 <label class="qh">a las <input type="time" id="qt" value="07:00"></label>
 <div id="qr" aria-live="polite"></div>
 <details id="dT"><summary>Ver todas las horas</summary><p class="mut" id="hx"></p><div id="tb"></div></details>
-<p class="mut"><span id="hn"></span> Lo amarillo son las horas que tú viste.</p>
+<p style="margin-top:16px"><b>Cuántos suben cada media hora</b></p><div id="hn"></div><p class="mut">Es calculado, no oficial. En la lista, lo amarillo son las horas que tú viste.</p>
 <p style="margin-top:16px"><b>¿Notaste una hora fija? Agrégala</b></p>
 <div class="ad"><input type="time" id="ht" aria-label="Hora que viste"><button class="txt" id="hS">Sube</button><button class="txt" id="hB">Baja</button></div>
 <p class="mut" id="hm" aria-live="polite"></p><ul id="vl"></ul></div></details>
 <details id="dP"><summary>Mis apuntes</summary><div class="in">
-<p class="mut"><span id="pn"></span> Con los botones “Subió uno” y “Bajó uno” se apunta la hora sola. Si se te pasó, agrégala aquí:</p>
-<div class="ad" style="grid-template-columns:1fr 1fr"><input type="date" id="pf" aria-label="Fecha del apunte"><input type="time" id="ph" aria-label="Hora del apunte"><button class="txt" id="p1">↑ Subió</button><button class="txt" id="p2">↓ Bajó</button></div>
-<p class="mut" id="pm" aria-live="polite"></p><button class="txt" id="pc" hidden>Copiar para pasarle a Claude</button><ul id="pl2"></ul></div></details>
+<p class="mut"><span id="pn"></span> Aquí queda todo lo que viste. Con 4 o más seguidos en el mismo horario, la app corrige sola cada cuánto pasan.</p>
+<button class="txt" id="pn1" style="margin-bottom:10px">Apuntar un bus</button> <button class="txt" id="pc" hidden>Copiar para pasarle a Claude</button><ul id="pl2"></ul></div></details>
 <details><summary>Paraderos de esta ruta</summary><div class="in"><div id="pl"></div></div></details>
 <details><summary>¿Cómo funciona el radar?</summary><div class="in">
 <p class="web" hidden><b>Voy en el bus:</b> el celular de quien va adentro manda cuántos metros avanzó en la ruta. No manda tu nombre ni tu ubicación fuera de la ruta. Pasa por un servidor público y gratuito, así que cualquiera podría verlo.</p>
-<p><b>El bus aparece cuando alguien avisa.</b> La ATU sí recibe el GPS de los buses, pero no encontré que lo comparta al público. Por eso el radar parte del último aviso y lo va moviendo por la ruta.</p>
+<p><b>Los buses del mapa de Tahuantinsuyo son una simulación.</b> Se mueven según las horas calculadas, no por GPS. Si ves uno en otro lugar, toca “Corregir” y la app mueve los siguientes.</p>
+<p><b>En las demás rutas, el bus aparece cuando alguien avisa.</b> La ATU sí recibe el GPS de los buses, pero no encontré que lo comparta al público. Por eso el radar parte del último aviso y lo va moviendo por la ruta.</p>
 <p><b>Ejemplo:</b> ves pasar el bus y tocas “Acaba de pasar uno”. La app cuenta cuánto falta para el siguiente. Con tres avisos seguidos o más, aprende cada cuánto pasa de verdad.</p>
 <p><b>Los números amarillos</b> son los minutos que faltarían si el bus estuviera en ese paradero. Son aproximados: 12 km/h en hora punta, 15 el resto del día y 20 de noche.</p>
 <p><b>Rutas, paraderos y horarios:</b> del portal de mapas de la ATU, reunidos por los proyectos abiertos limarutas y metropolitano-rutas. En Santo Domingo, Torre Blanca y algunos paraderos más, la ubicación es aproximada. La frecuencia de 8 a 15 min es un supuesto. En Tahuantinsuyo cambia según el día; mira “¿A qué hora lo tomo?”.</p>
@@ -351,7 +367,7 @@ let listenA=()=>{};
 {
 /* ===== ALIMENTADORES: radar y mapa ===== */
 const WEB=!window.claude&&self===top&&!/claude/.test(location.hostname)&&isSecureContext&&'geolocation' in navigator;   /* dentro de Claude no hay GPS */
-const LV=new Map();let gm='',opts=[],netUp=()=>{},netTxt=()=>'',startRide,rideV=()=>null,isRide=()=>false,listenV=()=>{},isAsk=()=>false,noAsk=()=>{},who=()=>null,rideM=()=>null,pubA=()=>{},rest=()=>{};
+const LV=new Map();let gm='',opts=[],netUp=()=>{},netTxt=()=>'',startRide,rideV=()=>null,isRide=()=>false,listenV=()=>{},isAsk=()=>false,noAsk=()=>{},who=()=>null,rideM=()=>null,pubA=()=>{},rest=()=>{},sims=()=>[],openC=()=>{};
 document.querySelectorAll('.web').forEach(e=>e.hidden=!WEB);
 const F=DATA.f,TR=DATA.tr,EST=DATA.st;
 const rt=()=>F.find(f=>f.k===S.r)||F[0],dr=()=>rt().d[S.d],stp=()=>dr().s[S.p];
@@ -401,7 +417,7 @@ const drawA=()=>{const f=rt(),d=dr(),hA=F.map(x=>`<option value="${x.k}">${x.n}<
   $('ar').value=S.r;const hp=d.s.map((s,i)=>i<sb(d)?'':`<option value="${i}">${s[0]}${i===d.b?' (arriba)':''}</option>`).slice(0,-1).join('');if($('ap').dataset.h!==hp){$('ap').innerHTML=hp;$('ap').dataset.h=hp}
   if(S.p>=d.s.length-1)S.p=d.s.length-2;if(S.p<sb(d))S.p=sb(d);$('ap').value=S.p;
   [0,1].forEach(i=>{const b=$('a'+i);b.textContent=(i?'A estación ':'A ')+(i?f.t:(f.n===f.t?'Av. Naranjal':f.n));b.setAttribute('aria-pressed',S.d===i)});
-  const v=verdict();$('an').hidden=!!(v[3]&&d===dr()&&S.r==='AN-01');const h=`<h2>${v[0]}</h2><p class="eta">${v[1]}</p>${v[2]?`<p class="sub">${v[2]}</p>`:''}`;if($('an').dataset.h!==h){$('an').innerHTML=h;$('an').dataset.h=h}
+  const v=verdict();$('an').hidden=S.r==='AN-01'&&!isRide()&&!buses().some(b=>b.live);const h=`<h2>${v[0]}</h2><p class="eta">${v[1]}</p>${v[2]?`<p class="sub">${v[2]}</p>`:''}`;if($('an').dataset.h!==h){$('an').innerHTML=h;$('an').dataset.h=h}
   const me=stp(),k=pickS>=0&&pickS!==S.p?d.s[pickS]:null,mi=k?mn((me[1]-k[1])/vel()):0;
   const hk=!k?`¿Sabes por dónde va el bus? Toca ese paradero en el mapa.${me[2]?' <span style="font-weight:400">Tu paradero está ubicado de forma aproximada.</span>':''}`
     :`${k[1]<me[1]?`De ${k[0]} a ${me[0]} hay unos ${mi} min.`:`${k[0]} está después de tu paradero.`}<div><button data-a="si">El bus va por aquí</button>${pickS>=sb(d)&&pickS<d.s.length-1?'<button data-a="mi">Subo aquí</button>':''}</div>`;
@@ -418,7 +434,7 @@ const drawA=()=>{const f=rt(),d=dr(),hA=F.map(x=>`<option value="${x.k}">${x.n}<
 /* --- mapa --- */
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),bx=bg.getContext('2d');
 let V={x:0,y:0,k:.1},dirty=true,W=0,H=0,PR=1,CA=null,LB=[],seenMap=true,vkey='';
-const fit=(all)=>{const d=dr();all=all||!!rt().q;const u=stp()[1],a=all?d.L*.09:Math.max(0,Math.min(u-900,u-2600)),b=all?d.L*.92:Math.min(d.L,u+500);let X=[1e9,-1e9],Y=[1e9,-1e9];for(let i=0;i<=60;i++){const p=at(d,a+(b-a)*i/60);X=[Math.min(X[0],p[0]),Math.max(X[1],p[0])];Y=[Math.min(Y[0],p[1]),Math.max(Y[1],p[1])]}
+const fit=(all)=>{const d=dr();all=all||!!rt().q||S.r==='AN-01';const u=stp()[1],a=all?d.L*.09:Math.max(0,Math.min(u-900,u-2600)),b=all?d.L*.92:Math.min(d.L,u+500);let X=[1e9,-1e9],Y=[1e9,-1e9];for(let i=0;i<=60;i++){const p=at(d,a+(b-a)*i/60);X=[Math.min(X[0],p[0]),Math.max(X[1],p[0])];Y=[Math.min(Y[0],p[1]),Math.max(Y[1],p[1])]}
   const w=W||340,h=H||320;V.k=Math.min(.35,Math.min((w-(all?92:110))/Math.max(200,X[1]-X[0]),(h-120)/Math.max(200,Y[1]-Y[0])));V.x=(X[0]+X[1])/2;V.y=(Y[0]+Y[1])/2+14/V.k;dirty=true};
 const sx=p=>[(p[0]-V.x)*V.k+W/2,(p[1]-V.y)*V.k+H/2];
 /* en la ruta que sube y baja por las mismas calles, separa los dos sentidos para que no se tapen */
@@ -447,7 +463,7 @@ const base=()=>{const c=bx;c.setTransform(PR,0,0,PR,0,0);c.clearRect(0,0,W,H);co
   EST.forEach(s=>{if(s[0]===f.t)return;const q=sx([s[1],s[2]]);if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;const b=[q[0]-5,q[1]-5,q[0]+5,q[1]+5];if(hit(b,0))return;c.beginPath();c.arc(q[0],q[1],5,0,7);c.fillStyle='#12173a';c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();boxes.push(b);if(V.k>.045)tag('Est. '+s[0],q,600,13,6)});
   if(V.k>.075){c.font=FT(400,13);c.fillStyle='rgba(255,255,255,.8)';c.textAlign='center';c.textBaseline='middle';LB.forEach(l=>{const q=sx([l[1],l[2]]),a=c.measureText(l[0]).width/2,r=l[3]*Math.PI/180,X=Math.abs(Math.cos(r))*a+7,Y=Math.abs(Math.sin(r))*a+7,b=[q[0]-X,q[1]-Y,q[0]+X,q[1]+Y];if(b[0]<0||b[2]>W||b[1]<0||b[3]>H||hit(b,2))return;boxes.push(b);c.save();c.translate(q[0],q[1]);c.rotate(r);c.lineWidth=3;c.strokeStyle='#142fa8';c.strokeText(l[0],0,0);c.fillText(l[0],0,0);c.restore()})}
   HITS=pts};
-let HITS=[];
+let HITS=[],SH=[];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const frame=now=>{if(!size())return;if(dirty){base();dirty=false}
   const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(bg,0,0);c.setTransform(PR,0,0,PR,0,0);
@@ -461,7 +477,10 @@ const frame=now=>{if(!size())return;if(dirty){base();dirty=false}
   c.beginPath();c.arc(q[0],q[1],12,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=5;c.strokeStyle='#12173a';c.stroke();
   /* buses avisados */
   const yo=who();if(yo&&rideM()==null){const p=sx(yo.p);if(p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H){c.beginPath();c.arc(p[0],p[1],8,0,7);c.fillStyle='#5cd0ff';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.font=FT(800,14);c.textAlign='center';c.lineWidth=4;c.strokeStyle='#10246f';c.strokeText('Tú',p[0],p[1]+20);c.fillStyle='#fff';c.fillText('Tú',p[0],p[1]+20)}}
-  buses().forEach(b=>{if(b.out)return;const p=scr(d,b.m),x=Math.max(20,Math.min(W-20,p[0])),y=Math.max(18,Math.min(H-18,p[1]));
+  SH=[];if(S.r==='AN-01'){const D=rt().d[1],lv=buses().filter(b=>b.live);sims().forEach(b=>{if(lv.some(l=>Math.abs(l.m-b.p)<450))return;const p=scr(D,b.p);if(p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)return;const x=Math.max(22,Math.min(W-22,p[0])),y=Math.max(32,Math.min(H-18,p[1]));SH.push({x,y,b});
+    const g=b.up?'↑ Sube':'↓ Baja';c.font=FT(800,14);c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#10246f';c.strokeText(g,x,y-23);c.fillStyle=b.up?'#fff':'#ffd21f';c.fillText(g,x,y-23);
+    c.fillStyle=b.up?'#fff':'#ffd21f';c.strokeStyle='#12173a';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(x-18,y-13,36,24,6):c.rect(x-18,y-13,36,24);c.fill();c.stroke();c.fillStyle='#12173a';for(let i=0;i<3;i++)c.fillRect(x-13+i*9.5,y-8,7.5,7);c.beginPath();c.arc(x-9,y+11,4,0,7);c.arc(x+9,y+11,4,0,7);c.fill()})}
+  buses().forEach(b=>{if(b.out||(S.r==='AN-01'&&!b.live))return;const p=scr(d,b.m),x=Math.max(20,Math.min(W-20,p[0])),y=Math.max(18,Math.min(H-18,p[1]));
     if(b.live){const z=calm?.5:now/1100%1;c.beginPath();c.arc(x,y,20+z*14,0,7);c.strokeStyle=`rgba(255,210,31,${1-z})`;c.lineWidth=3;c.stroke();const g=b.me?'Tu bus':'En vivo';c.font=FT(800,14);c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#10246f';c.strokeText(g,x,y-23);c.fillStyle='#ffd21f';c.fillText(g,x,y-23)}
     c.fillStyle=b.live?'#ffd21f':'#fff';c.strokeStyle='#12173a';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(x-18,y-13,36,24,6):c.rect(x-18,y-13,36,24);c.fill();c.stroke();
     c.fillStyle='#12173a';for(let i=0;i<3;i++)c.fillRect(x-13+i*9.5,y-8,7.5,7);c.beginPath();c.arc(x-9,y+11,4,0,7);c.arc(x+9,y+11,4,0,7);c.fill()})};
@@ -473,7 +492,7 @@ const zoom=(z,q=[W/2,H/2])=>{const k=Math.max(.02,Math.min(.8,V.k*z)),a=(q[0]-W/
 cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch{}PT.set(e.pointerId,pos(e));if(PT.size===1)mv=0;pd=0};
 cv.onpointermove=e=>{if(!PT.has(e.pointerId))return;const o=PT.get(e.pointerId),n=pos(e);PT.set(e.pointerId,n);if(PT.size===1){mv+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(mv>6){V.x-=(n[0]-o[0])/V.k;V.y-=(n[1]-o[1])/V.k;dirty=true}}
   else{mv=99;const[a,b]=[...PT.values()],D=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(D/pd,[(a[0]+b[0])/2,(a[1]+b[1])/2]);pd=D}};
-const upP=e=>{if(PT.delete(e.pointerId)&&e.type==='pointerup'&&mv<=6&&!PT.size){const q=pos(e);let b=null;HITS.forEach(p=>{const z=Math.hypot(p.q[0]-q[0],p.q[1]-q[1]);if(z<30&&(!b||z<b.z))b={z,i:p.i}});choose(b?b.i:-1)}pd=0};
+const upP=e=>{if(PT.delete(e.pointerId)&&e.type==='pointerup'&&mv<=6&&!PT.size){const q=pos(e),u=SH.find(o=>Math.hypot(o.x-q[0],o.y-q[1])<20);if(u&&!isRide()){openC(u.b);pd=0;return}let b=null;HITS.forEach(p=>{const z=Math.hypot(p.q[0]-q[0],p.q[1]-q[1]);if(z<30&&(!b||z<b.z))b={z,i:p.i}});choose(b?b.i:-1)}pd=0};
 cv.onpointerup=upP;cv.onpointercancel=upP;
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,pos(e))},{passive:false});
 $('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zc').onclick=()=>fit();
@@ -570,9 +589,9 @@ const RH='AN-01',fH=F.find(f=>f.k===RH),ZT=turn(fH.d[1]),LT=fH.d[1].L,VK=KEY+'.v
 const okV=x=>x&&(x.k==='S'||x.k==='B')&&Number.isInteger(x.m)&&x.m>=0&&x.m<1440&&'VAD'.includes(x.y)&&x.y.length===1;
 try{VI=JSON.parse(localStorage.getItem(VK)||'[{"id":"h1","k":"S","m":416,"y":"V"},{"id":"h2","k":"S","m":475,"y":"V"}]').filter(okV)}catch{}
 const keepV=()=>{try{localStorage.setItem(VK,JSON.stringify(VI))}catch{}};
-/* cada cuánto pasa: V lunes a viernes, A sábado (visto el 26/12), D domingo (estimado) */
-const pk=(y,m)=>y==='V'&&((m>=360&&m<540)||(m>=1020&&m<1200))?'P':y;
-const base0=c=>({P:9,V:15,A:19,D:30})[c];
+/* cada cuánto pasa un bus, según lo que cuenta un vecino de la ruta: lunes a viernes P (6 a 9) 2 cada media hora, M (9 a 1) 1 o 2, V (resto) 1. A sábado, visto el 26/12. D domingo */
+const pk=(y,m)=>y!=='V'?y:m>=360&&m<540?'P':m>=540&&m<780?'M':'V';
+const base0=c=>({P:15,M:20,V:30,A:19,D:30})[c];
 /* con 4 intervalos apuntados o más, usa la mediana de lo apuntado en vez del supuesto */
 let lk=null,lv={};const learn=()=>{const r=topR();if(lk===r)return lv;lk=r;const g={};for(const k of'SB'){const z=r.filter(q=>q.k===k&&q.x.id[0]==='a');for(let i=1;i<z.length;i++){const w=(z[i].t-z[i-1].t)/6e4;if(w<3||w>60)continue;const d=new Date(new Date(z[i].t).toLocaleString('en-US',{timeZone:'America/Lima'}));(g[pk(grpD(d),minD(d))]??=[]).push(w)}}lv={};for(const c in g)if(g[c].length>=4){const a=g[c].sort((x,y)=>x-y),n=a.length;lv[c]=Math.max(4,Math.round((a[(n-1)>>1]+a[n>>1])/2))}return lv};
 const ivAt=(y,m)=>{const c=pk(y,m);return learn()[c]||base0(c)};
@@ -585,24 +604,39 @@ let tR=null,tK=null;const topR=()=>{const k=AV.map(x=>x.id).join();if(k!==tK){tK
 const topR0=()=>AV.filter(x=>x.r===RH).map(x=>{const d=new Date(new Date(x.t).toLocaleString('en-US',{timeZone:'America/Lima'})),m=minD(d),y=typ(d),p=fH.d[x.d].s[x.s][1],up=x.d===0||p<ZT-5;return{k:up?'S':'B',t:x.t+(up?toTop(p,velAt(m,y)):-fromTop(Math.max(p,ZT),velAt(m,y)))*6e4,x}}).sort((a,b)=>a.t-b.t);
 waitM=()=>{const r=topR(),g=[];for(let i=1;i<r.length;i++)if(r[i-1].k==='S'&&r[i].k==='B'){const w=(r[i].t-r[i-1].t)/6e4;if(w>=0&&w<=20)g.push(w)}return g.length?avg(g):1};
 const seenH=y=>{const o=VI.filter(v=>v.y===y).map(v=>({k:v.k,m:v.m}));for(const k of'SB'){const z=topR().filter(r=>r.k===k).map(r=>{const d=new Date(new Date(r.t).toLocaleString('en-US',{timeZone:'America/Lima'}));return{y:grpD(d),m:minD(d),f:iso(d)}}).filter(r=>r.y===y).sort((a,b)=>a.m-b.m);let c=[];const end=()=>{if(new Set(c.map(q=>q.f)).size>=2){const m=Math.round(avg(c.map(q=>q.m)));if(!o.some(q=>q.k===k&&Math.abs(q.m-m)<5))o.push({k,m})}c=[]};z.forEach(r=>{if(c.length&&r.m-c[0].m>6)end();c.push(r)});end()}return o};
-const timesH=(k,y)=>{const D=y==='D',o=[];for(let m=k==='B'?300:330;m<=(k==='B'?(D?1350:1410):(D?1380:1440));m+=ivAt(y,m))o.push({m:k==='B'?m:Math.round(m+upT(m,y))});
-  const s=seenH(y).filter(v=>v.k===k);return[...o.filter(a=>!s.some(b=>Math.abs(b.m-a.m)<5)),...s.map(v=>({m:v.m,v:1}))].sort((a,b)=>a.m-b.m)};
+/* un solo motor: cada bus sube, llega arriba (s), sale (b) y baja. Entre dos horas vistas reparte los buses que faltan */
+const mix=z=>{const o=[];z.sort((a,b)=>a.t-b.t).forEach(q=>{const l=o.at(-1);if(q.k==='S')o.push({s:q.t,vS:1});else if(l&&!l.vB&&q.t-l.s>=0&&q.t-l.s<=20){l.b=q.t;l.vB=1}else o.push({s:q.t-waitM(),b:q.t,vB:1})});return o};
+const gen=(y,an)=>{const hi=y==='D'?1380:1410,o=[],w=waitM(),A=an.length?[...an].sort((a,b)=>a.s-b.s):[{s:300}],add=s=>o.push({s});
+  let m=A[0].s;for(;;){m-=ivAt(y,m-1);if(m<300)break;add(m)}
+  A.forEach((a,i)=>{o.push(a);const n=A[i+1];if(!n){let q=a.s;for(;;){q+=ivAt(y,q);if(q>hi)break;add(q)}return}
+    let c=0;for(let q=a.s;q<n.s;q++)c+=Math.min(1,n.s-q)/ivAt(y,q);const N=Math.round(c);let k=1,e=0;for(let q=a.s;q<n.s&&k<N;q++){const u=1/ivAt(y,q);while(k<N&&e+u>=c*k/N){add(q+(c*k/N-e)/u);k++}e+=u}});
+  return o.map(r=>({...r,b:r.b??r.s+w})).sort((a,b)=>a.s-b.s)};
+const fixH=y=>mix(seenH(y).map(v=>({k:v.k,t:v.m})));
+const timesH=(k,y)=>gen(y,fixH(y)).map(r=>k==='S'?{m:r.s,v:r.vS}:{m:r.b,v:r.vB}).sort((a,b)=>a.m-b.m);
+/* los buses de un día: horas fijas corregidas con lo que se apuntó ese día */
+const runsOf=f=>{const y=grpD(new Date(f+'T12:00')),o=mix(topR().map(r=>({k:r.k,d:hora(r.t),t:0})).filter(r=>iso(r.d)===f).map(r=>({k:r.k,t:minD(r.d)}))).map(r=>({...r,o:1}));return gen(y,[...o,...fixH(y).filter(a=>!o.some(q=>Math.abs(q.s-a.s)<Math.max(8,ivAt(y,a.s)*.6)))])};
+let rk='',rv=[];const runs=()=>{const f=iso(lima()),k=f+AV.map(x=>x.id).join()+VI.map(x=>x.id).join();if(k!==rk){rk=k;rv=runsOf(f)}return rv};
+/* dónde está cada bus calculado en el minuto m del día, en metros desde Naranjal */
+const posR=(r,m,y)=>{if(m<r.s){const x=r.s-m,p=x<=1?ZT-x*(ZT-PV):PV-(x-1)*velAt(r.s,y);return p>=0?p:null}if(m<=r.b)return ZT;const q=m-r.b,p=q<=1?ZT+q*(PC-ZT):PC+(q-1)*velAt(r.b,y);return p<=LT?p:null};
+sims=()=>{const n=lima(),m=minD(n)+Date.now()%1000/6e4,y=typ(n);return runs().map(r=>({r,p:posR(r,m,y),up:m<r.s,o:r.o})).filter(x=>x.p!==null)};
 /* minutos entre la hora de arriba y la hora en tu paradero (negativo si va subiendo) */
 const offH=(k,m,y)=>k==='B'?(S.d===1&&S.p>fH.d[1].b?dnT(m,y,stp()[1]):0):(S.d===0&&S.p<8?-toTop(stp()[1],velAt(m,y)):0);
 const nextH=k=>{const n0=lima(),off=offH(k,minD(n0),grpD(n0)),x=nextT(k,off);return x&&{...x,off}};
-const nextT=(k,off)=>{const n=lima(),m=minD(n),now=Date.now(),y=grpD(n),iv=ivAt(y,m),r=topR(),a=r.filter(q=>q.k===k&&now-q.t<45*6e4).at(-1),c=[];
-  if(a){let t=a.t;while(t+off*6e4<=now+1e3)t+=iv*6e4;c.push({in:(t-now)/6e4,src:'Según el último aviso'})}
-  if(k==='B'){const s=r.filter(q=>q.k==='S'&&now-q.t<20*6e4).at(-1);if(s&&!r.some(q=>q.k==='B'&&q.t>s.t)){const t=Math.max(now,s.t+waitM()*6e4);c.length=0;c.push({in:(t-now)/6e4,src:'Es el que acaba de subir'})}}
-  LV.forEach(l=>{if(l.r!==RH||now-l.t>18e4)return;if(k==='S'&&l.d===0&&l.m<ZT)c.unshift({in:(ZT-l.m)/Math.max(100,(l.v+vel())/2),src:'En vivo'})});
-  if(c.length)return{...c[0],m:m+c[0].in};
-  for(let q=0;q<3;q++){const d=day(iso(n),q),z=timesH(k,grpD(d)).find(t=>q||t.m+off>=m-.5);if(z)return{in:z.m-m+q*1440,m:z.m,v:z.v,q,src:z.v?'Tú lo viste a esta hora':''}}return null};
+const nextT=(k,off)=>{const n=lima(),m=minD(n),live=[];
+  LV.forEach(l=>{if(l.r!==RH||Date.now()-l.t>18e4)return;if(k==='S'&&l.d===0&&l.m<ZT)live.push((ZT-l.m)/Math.max(100,(l.v+vel())/2))});
+  if(live.length){const i=Math.min(...live);return{in:i,m:m+i,src:'En vivo'}}
+  const last=runs().filter(r=>r.o&&r.s<=m).at(-1);
+  for(let q=0;q<3;q++){const d=day(iso(n),q),L=q?gen(grpD(d),fixH(grpD(d))):runs(),t=L.map(r=>({m:k==='S'?r.s:r.b,v:k==='S'?r.vS:r.vB,o:r.o})).sort((a,b)=>a.m-b.m).find(t=>q||t.m+off>=m-.5);
+    if(t)return{in:t.m-m+q*1440,m:t.m,q,src:t.o?'Corregido con lo que apuntaste':t.v?'Tú lo viste a esta hora':!q&&last&&m-last.s<60?'Corregido con lo que apuntaste':''}}return null};
 const inT=x0=>{const x=Math.round(x0);return x<1?'ahora':x<60?`en ${x} min`:`en ${Math.floor(x/60)} h${x%60?` ${x%60} min`:''}`};
-const drawH=()=>{const on=S.r===RH&&!isRide();$('hs').hidden=!on;$('dH').hidden=S.r!==RH;$('pS').hidden=$('pB').hidden=S.r!==RH||isRide()||isAsk();if(S.r===RH)$('pa').hidden=true;if(S.r!==RH)return;
+const BUS='<svg class="bs" viewBox="0 0 30 24" aria-hidden="true"><rect x="1" y="2" width="28" height="17" rx="4" fill="currentColor"/><path d="M4 6h6v5H4zM12 6h6v5h-6zM20 6h6v5h-6z" fill="var(--bw,#fff)"/><circle cx="8" cy="20" r="3.5" fill="currentColor"/><circle cx="22" cy="20" r="3.5" fill="currentColor"/></svg>';
+const cuan=i=>{const n=30/i;return n>=2.7?`1 bus cada ${i} min`:n>=1.75?'2 buses cada media hora':n>=1.25?'1 o 2 buses cada media hora':i<=33?'1 bus cada media hora':`1 bus cada ${i} min`};
+const drawH=()=>{drawS();const on=S.r===RH&&!isRide();$('hs').hidden=!on;$('dH').hidden=S.r!==RH;$('pS').hidden=$('pB').hidden=S.r!==RH||isRide()||isAsk();if(S.r===RH)$('pa').hidden=true;if(S.r!==RH)return;
   const y=typ(lima()),card=(k,t)=>{const x=nextH(k);if(!x)return'';const up=k==='S',p=stp(),to=x.q===1?' de mañana':'';
     const my=x.off!==0,w=x.m+x.off,wi=x.in+x.off,q=x.q,l=up?`${x.m-upT(x.m,y)<minD(lima())-.5&&!x.q?'Salió':'Sale'} de Naranjal ${short(x.m-upT(x.m,y))}`:`Llega a Naranjal ${short(x.m+dnT(x.m,y,LT))}`;
     const e=my?(up?`Llega al último paradero ${short(x.m)}`:`${x.in<-.5?'Salió':'Sale'} del último paradero ${short(x.m)}`):'';
-    return`<div class="h${k}"><b>${up?'↑ Sube':'↓ Baja'}</b><small>${my?'Pasa por '+p[0]:up?'Llega al último paradero':'Sale del último paradero'}</small><strong>${short(w)}</strong><em>${q?(hhmm(w).includes('a')?'a. m.':'p. m.')+to:inT(wi)}</em>${e?`<span>${e}</span>`:''}<span>${l}</span>${x.src?`<i>${x.src}</i>`:''}</div>`};
-  const h=card('S')+card('B')+`<p>Horas aproximadas, no oficiales: calculo 1 bus cada ${ivAt(grpD(lima()),minD(lima()))} min a esta hora.</p>`;if($('hs').dataset.h!==h){$('hs').innerHTML=h;$('hs').dataset.h=h}
+    return`<div class="h${k}"><b>${BUS}${up?'↑ Sube':'↓ Baja'}</b><small>${my?'Pasa por '+p[0]:up?'Llega al último paradero':'Sale del último paradero'}</small><strong>${short(w)}</strong><em>${q?(hhmm(w).includes('a')?'a. m.':'p. m.')+to:inT(wi)}</em>${e?`<span>${e}</span>`:''}<span>${l}</span>${x.src?`<i>${x.src}</i>`:''}</div>`};
+  const h=card('S')+card('B')+`<p>A esta hora calculo ${cuan(ivAt(grpD(lima()),minD(lima())))}. No es un horario oficial.</p>`;if($('hs').dataset.h!==h){$('hs').innerHTML=h;$('hs').dataset.h=h}
   if(!hy)hy=grpD(lima());$('hV').setAttribute('aria-pressed',hy==='V');$('hA').setAttribute('aria-pressed',hy==='A');$('hD').setAttribute('aria-pressed',hy==='D');
   /* a qué hora tomarlo */
   const up=S.d===0,k=up?'S':'B',pi=up?(S.p<8?S.p:0):Math.max(S.p,fH.d[1].b),st=fH.d[S.d].s[pi],nm=st[0].replace(' (arriba)',''),fin=up?'al último paradero':'a Naranjal';
@@ -621,10 +655,10 @@ const drawH=()=>{const on=S.r===RH&&!isRide();$('hs').hidden=!on;$('dH').hidden=
   for(let q=4;q<=24;q++){const x=cel(A,q),w=cel(B,q);if(!x.includes(':')&&!w.includes(':'))continue;tb+=`<div class="${q===nh?'n':''}"><h3>De ${hq(q)} a ${hq(q+1)}</h3><p><b>↑ Sube</b><i>${x}</i></p><p><b>↓ Baja</b><i>${w}</i></p></div>`}
   if($('tb').dataset.h!==tb){$('tb').innerHTML=tb;$('tb').dataset.h=tb}
   const vl=VI.filter(v=>v.y===hy).sort((a,b)=>a.m-b.m).map(v=>`<li><span>${v.k==='S'?'Sube':'Baja'} a las ${hhmm(v.m)}</span><button class="txt" data-v="${esc(v.id)}">Borrar</button></li>`).join('');if($('vl').dataset.h!==vl){$('vl').innerHTML=vl;$('vl').dataset.h=vl}
-  const L=learn(),de=c=>`${L[c]||base0(c)} min${L[c]?' (según tus apuntes)':''}`;
-  $('hn').textContent=(hy==='V'?`Calculado: 1 cada ${de('P')} en hora punta (6 a 9 a. m. y 5 a 8 p. m.) y 1 cada ${de('V')} el resto del día.`:`Calculado: 1 cada ${de(hy)}.${hy==='D'&&!L.D?' Puede demorar hasta 1 hora.':''}`)+' No es un horario oficial.';drawP()};
+  const L=learn(),fr=(t,c)=>{const v=L[c]||base0(c),n=30/v;return`<p><b>${t}</b><span>${BUS.repeat(Math.max(1,Math.min(4,Math.round(n+.01))))}</span><em>${cuan(v)}${L[c]?', según tus apuntes':''}</em></p>`};
+  const hf=hy==='V'?fr('6 a 9 a. m.','P')+fr('9 a. m. a 1 p. m.','M')+fr('El resto del día','V'):fr('Todo el día',hy);if($('hn').dataset.h!==hf){$('hn').innerHTML=hf;$('hn').dataset.h=hf}drawP()};
 const hora=t=>new Date(new Date(t).toLocaleString('en-US',{timeZone:'America/Lima'})),propios=()=>AV.filter(x=>x.r===RH&&x.id[0]==='a').sort((a,b)=>b.t-a.t);
-const drawP=()=>{const z=propios();$('pn').textContent=z.length?`Llevas ${z.length} apunte${z.length>1?'s':''}.`:'Todavía no tienes apuntes.';$('pc').hidden=!z.length;if(!$('pf').value)$('pf').value=iso(lima());
+const drawP=()=>{const z=propios();$('pn').textContent=z.length?`Llevas ${z.length} apunte${z.length>1?'s':''}.`:'Todavía no tienes apuntes.';$('pc').hidden=!z.length;
   const h=z.slice(0,30).map(x=>{const d=hora(x.t);return`<li><span><b>${x.d===0?'↑ Subió':'↓ Bajó'} ${hhmm(minD(d))}</b><br>${d.toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})}, en ${fH.d[x.d].s[x.s][0]}</span><button class="txt" data-p="${esc(x.id)}">Borrar</button></li>`}).join('');if($('pl2').dataset.h!==h){$('pl2').innerHTML=h;$('pl2').dataset.h=h}};
 $('hA').onclick=()=>{hy='A';drawH()};$('hV').onclick=()=>{hy='V';drawH()};$('hD').onclick=()=>{hy='D';drawH()};
 const addV=k=>{const t=$('ht').value;if(!t){$('hm').textContent='Primero pon la hora.';return}const[a,b]=t.split(':').map(Number),m=a*60+b;if(VI.some(v=>v.k===k&&v.y===hy&&v.m===m)){$('hm').textContent='Esa hora ya está en la lista.';return}
@@ -638,9 +672,22 @@ $('pS').onclick=()=>markH('S');$('pB').onclick=()=>markH('B');
 paint=drawH;
 
 /* mis apuntes: agregar una hora pasada, borrar y copiar */
-const addP=k=>{const f=$('pf').value,h=$('ph').value;if(!f||!h){$('pm').textContent='Pon la fecha y la hora.';return}const t=Date.parse(`${f}T${h}:00-05:00`);if(!(t<=Date.now()+6e4)){$('pm').textContent='Esa hora todavía no pasa.';return}
-  const[i,d]=idxH(k);if(AV.some(q=>q.r===RH&&q.d===d&&Math.abs(q.t-t)<9e4)){$('pm').textContent='Ya tienes ese apunte.';return}const x={id:'a'+t+Math.random().toString(36).slice(2,6),r:RH,d,s:i,t};AV.push(x);keepA();$('ph').value='';$('pm').textContent=`Apuntado: ${k==='S'?'subió':'bajó'} a las ${hhmm(minD(hora(t)))}`;drawA();if(db)db.doc('avisos/'+x.id).set({r:x.r,d,s:i,t}).catch(()=>{$('pm').textContent='Se guardó solo en este celular.'})};
-$('p1').onclick=()=>addP('S');$('p2').onclick=()=>addP('B');
+let cu=1;const fillC=(p)=>{const D=fH.d[cu?0:1];$('cs').innerHTML=D.s.map((q,i)=>cu||(i>=D.b&&i<D.s.length)?`<option value="${i}">${q[0].replace(' (arriba)','')}${cu?(i===8?', el último de subida':i===7?', el penúltimo de subida':i===0?', de donde sale':''):i===8?', el primero de bajada':i===9?', el segundo de bajada':i===10?', el tercero de bajada':''}</option>`:'').join('');$('cs').value=p;$('cU').setAttribute('aria-pressed',!!cu);$('cD').setAttribute('aria-pressed',!cu)};
+const nearS=(up,p)=>{const D=fH.d[up?0:1];let b=up?0:D.b,z=1e9;D.s.forEach((q,i)=>{if(!up&&i<D.b)return;const w=Math.abs(q[1]-p);if(w<z){z=w;b=i}});return b};
+openC=(x)=>{const n=lima();cu=x?+x.up:cu;fillC(x?nearS(x.up,x.p):cu?7:9);$('pf').value=iso(n);$('ph').value=p2(n.getHours())+':'+p2(n.getMinutes());$('pm').textContent='';$('cf').hidden=false;$('cf').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};
+$('cU').onclick=()=>{cu=1;fillC(7)};$('cD').onclick=()=>{cu=0;fillC(9)};$('co').onclick=$('pn1').onclick=()=>openC();$('cx').onclick=()=>{$('cf').hidden=true};
+$('cg').onclick=()=>{const f=$('pf').value,h=$('ph').value;if(!f||!h){$('pm').textContent='Pon el día y la hora.';return}const t=Date.parse(`${f}T${h}:00-05:00`);if(!(t<=Date.now()+6e4)){$('pm').textContent='Esa hora todavía no pasa.';return}
+  const d=cu?0:1,i=+$('cs').value,D=fH.d[d],P=D.s[i][1],nm=D.s[i][0].replace(' (arriba)','');if(AV.some(q=>q.r===RH&&q.d===d&&q.s===i&&Math.abs(q.t-t)<9e4)){$('pm').textContent='Ya tienes ese apunte.';return}
+  const m=minD(hora(t)),y=typ(hora(t));let e=null;runsOf(f).forEach(r=>{const w=cu?r.s-toTop(P,velAt(r.s,y)):r.b+(P>ZT?fromTop(P,velAt(r.b,y)):0);if(e===null||Math.abs(w-m)<Math.abs(e-m))e=w});
+  const x={id:'a'+t+Math.random().toString(36).slice(2,6),r:RH,d,s:i,t};AV.push(x);keepA();lastId=x.id;const df=e===null?99:Math.round(m-e),hoy=f===iso(lima())&&minD(lima())-m<60;
+  $('okt').textContent=`Guardado: ${cu?'subía':'bajaba'} por ${nm} a las ${hhmm(m)} ${Math.abs(df)>20?'':Math.abs(df)<2?'Justo como lo calculaba la app.':`La app calculaba ${short(e)}${hoy?'. Ya la corregí':''}.`}`;$('ok').hidden=false;$('cf').hidden=true;drawA();
+  if(db)db.doc('avisos/'+x.id).set({r:x.r,d,s:i,t}).catch(()=>{$('okt').textContent='Se guardó solo en este celular.'})};
+/* lista de buses calculados ahorita */
+let sl=[];const drawS=()=>{const on=S.r===RH&&!isRide()&&!isAsk();$('sm').hidden=$('co').hidden=!on;if(!on){$('cf').hidden=true;return}sl=sims();const up=sl.filter(x=>x.up).length,dn=sl.length-up,m=minD(lima());
+  let h;if(sl.length)h=`<b>Simulación de ahorita: ${[up?up+' subiendo':'',dn?dn+' bajando':''].filter(Boolean).join(' y ')}</b>`+sl.map((x,i)=>{const D=fH.d[1],s=D.s.reduce((a,q,z)=>(x.up?z<=8:z>=8)&&Math.abs(q[1]-x.p)<Math.abs(a[1]-x.p)?q:a,D.s[8]);const y=typ(lima());return`<div class="${x.up?'u':'d'}">${BUS}<span><b>${x.up?'↑ Subiendo':'↓ Bajando'}, por ${s[0].replace(' (arriba)','')}</b><br>${x.up?`Llega arriba ${short(x.r.s)}`:`Llega a Naranjal ${short(x.r.b+dnT(x.r.b,y,LT))}`}</span><button data-c="${i}">Corregir</button></div>`}).join('');
+  else{const nx=runs().find(r=>r.s-upT(r.s,typ(lima()))>m);h=`<b>Simulación de ahorita: ningún bus en la ruta</b>${nx?`<p>El siguiente saldría de Naranjal ${short(nx.s-upT(nx.s,typ(lima())))} y llegaría arriba ${short(nx.s)}.</p>`:'<p>Por hoy ya no calculo más buses.</p>'}`}
+  if($('sm').dataset.h!==h){$('sm').innerHTML=h;$('sm').dataset.h=h}};
+$('sm').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&sl[b.dataset.c])openC(sl[b.dataset.c])};
 $('pl2').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!b.dataset.y){b.dataset.y=1;b.textContent='¿Seguro?';return}const id=b.dataset.p;AV=AV.filter(x=>x.id!==id);keepA();drawA();if(db)db.doc('avisos/'+id).delete().catch(()=>{})};
 $('pc').onclick=async()=>{const t='Mis apuntes de Tahuantinsuyo:\n'+propios().reverse().map(x=>{const d=hora(x.t);return`${iso(d)} ${p2(d.getHours())}:${p2(d.getMinutes())} ${x.d===0?'subió':'bajó'} en ${fH.d[x.d].s[x.s][0]}`}).join('\n');try{await navigator.clipboard.writeText(t);$('pc').textContent='Copiado. Pégalo en el chat'}catch{$('pc').textContent='No se pudo copiar'}setTimeout(()=>$('pc').textContent='Copiar para pasarle a Claude',3000)};
 
